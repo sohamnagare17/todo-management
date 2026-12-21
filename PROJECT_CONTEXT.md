@@ -16,7 +16,7 @@ An **API-only task management backend in Go** for **individuals and teams**. It 
 | # | Phase | Status |
 |---|-------|--------|
 | 1 | Product Discovery | ✅ Complete. V1 scope approved 2026-12-21 |
-| 2 | Documentation Foundation | 🔄 Documents approved 2026-12-21; Git and GitHub setup pending |
+| 2 | Documentation Foundation | ✅ Complete (2026-12-21). Repository: https://github.com/sohamnagare17/todo-management |
 | 3 | Feature Definition & Functional Requirements | ⏳ Not started (`docs/02-requirements/`) |
 | 4+ | Architecture, API design, database design, testing, delivery plan, then implementation | ⏳ Not started. Order to be confirmed |
 
@@ -27,8 +27,8 @@ An **API-only task management backend in Go** for **individuals and teams**. It 
 - No Git or GitHub actions without the user's explicit approval.
 
 ## Pending work
-- GitHub setup (PROGRESS.md workflow, steps 6–7). Local repository on branch `main` with the first commit.
+- Start Phase 3 (needs the user's go-ahead).
 - Unresolved details found while documenting (listed in [PROGRESS.md](PROGRESS.md#unresolved-questions)).
 
 ## Exact next action
-**Git setup, step 6:** with the user's approval, create the GitHub repository (name and visibility chosen by the user), then continue the workflow in [PROGRESS.md](PROGRESS.md#proposed-gitgithub-workflow) (GIT-1), with approval at each step. After Git setup: start Phase 3, Feature Definition & Functional Requirements.
+**Start Phase 3, Feature Definition & Functional Requirements**, once the user gives the go-ahead. Recommended first question: resolve Q1 (password reset vs. no email) in [PROGRESS.md](PROGRESS.md#unresolved-questions). Requirements go in `docs/02-requirements/` (create the folder when the phase starts, I-4).

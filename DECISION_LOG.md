@@ -193,3 +193,4 @@ Central register of project decisions. Detailed descriptions live in the linked 
 | I-6 | Traceability chain: decision → `FR-xxx` → `US-xxx` → GitHub issue. | Approved | Traceability without a separate matrix. | — | Documentation Foundation | 2026-12-21 |
 | I-7 | Architecture decisions recorded as ADRs later, each summarized in this log. | Approved | Detail and a concise register. | — | Documentation Foundation | 2026-12-21 |
 | GIT-1† | Git/GitHub workflow as described in PROGRESS.md (explicit approval at every Git step). | Proposed | Workflow shown to the user; not yet explicitly approved. | — | Documentation Foundation | 2026-12-21 |
+| GIT-2† | GitHub repository: **public**, named **`todo-management`**, under the user's account (https://github.com/sohamnagare17/todo-management). Commits omit the Claude co-author line. | Approved | User's choice; public suits a portfolio project. | GIT-1 | Documentation Foundation | 2026-12-21 |

@@ -1,7 +1,7 @@
 # Progress
 
 ## Current phase
-**Phase 2: Documentation Foundation.** The documentation set is **approved by the user** (2026-12-21). Remaining: Git and GitHub setup.
+**Phase 2: Documentation Foundation is complete** (2026-12-21). Next: Phase 3, Feature Definition & Functional Requirements (not started; needs the user's go-ahead).
 
 ## Completed activities
 | Date | Activity |
@@ -12,10 +12,10 @@
 | 2026-12-21 | Initial documentation set drafted (this file, PROJECT_CONTEXT.md, DECISION_LOG.md, CLAUDE.md, README.md, `docs/01-product/*`, `.gitignore`). |
 | 2026-12-21 | **Documentation audit** completed: 12 issues found (3 high, 5 medium, 4 low). All 12 corrections approved by the user and applied: vision principle 4, H-4 exceptions, glossary "Member", overdue marked proposed, PW-1 history note, P1-X status, Phase/Date columns, CLAUDE.md decision recording and traceability, T-S consequence label, README status pointer, `.gitignore` refinements, invitee notification in scope. Q12 and Q13 added. |
 | 2026-12-21 | Q13 rewording approved and applied ("all Members" → "all workspace members (Owner and Members)" in V-P1, TR-1, vision principle 2, Q7). **Documentation set approved by the user.** |
+| 2026-12-21 | Git repository initialized (branch `main`), first commit made, public GitHub repository `todo-management` created and pushed. **Phase 2 complete.** |
 
 ## Pending activities
-1. Git and GitHub setup (see the workflow below); each step needs explicit approval.
-2. Phase 3: Feature Definition & Functional Requirements (`docs/02-requirements/`).
+1. Phase 3: Feature Definition & Functional Requirements (`docs/02-requirements/`).
 
 ## Unresolved questions
 Found while documenting the approved scope. None of them change an approved decision; each needs a user decision, normally during Phase 3.
@@ -48,11 +48,11 @@ Each step that needs approval waits for the user's explicit approval.
 3. `git init`, set the main branch name, add `.gitignore`. ✅ Done (approved; branch `main`, 2026-12-21)
 4. User confirms their Git identity (name and email) is configured. ✅ Identity is configured on this machine (not changed by Claude).
 5. First commit, `docs: add project foundation and approved product scope`; the file list and message are shown first. ✅ Done (approved 2026-12-21; no co-author line)
-6. Create the GitHub repository (suggested name `todo-management-backend`; the user chooses the name and public/private). Needs approval. ⏳ Next
-7. Push the main branch. Needs approval.
+6. Create the GitHub repository. ✅ Done: public repository `todo-management` (https://github.com/sohamnagare17/todo-management), approved 2026-12-21 (GIT-2).
+7. Push the main branch. ✅ Done (2026-12-21); `main` tracks `origin/main`.
 8. Later phases: one commit per approved document set (for example, `docs: add functional requirements`). Needs approval each time.
 
 Every commit is checked for secrets and personal data first.
 
 ## Next recommended action
-The user decides the GitHub repository name and visibility (public or private) and approves step 6: creating it.
+The user gives the go-ahead to start Phase 3 (Feature Definition & Functional Requirements). Recommended first step: resolve Q1 (password reset vs. no email), because it affects the account requirements.
