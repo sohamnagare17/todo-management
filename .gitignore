@@ -23,3 +23,6 @@ Thumbs.db
 
 # Local-only context (never committed)
 /local/
+
+# Agent worktrees (DLV-17)
+/.claude/worktrees/
