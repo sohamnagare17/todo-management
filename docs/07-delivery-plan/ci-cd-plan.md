@@ -62,17 +62,17 @@ Clarifies TST-6:
 
 | # | Issue | Milestone | Depends on |
 |---|-------|-----------|------------|
-| CI-0 | GitHub App for agents, token script, deny rules (user approves creating the App) | M0, first | — |
-| CI-1 | Pipeline skeleton: build, vet, golangci-lint, OpenAPI lint, `pr-title`, `commits` | M0 | CI-0, repository scaffold |
-| CI-2 | `test` job: `-race`, SQLite, Valkey via Testcontainers | M0 | CI-1 |
-| CI-3 | `coverage` job (report, then per-service gate) | M0 → M1 | CI-2 |
-| CI-4 | Dockerfiles (Auth, TODO, Swagger UI; multi-stage, non-root); `build` job | M0 | CI-1 |
-| CI-5 | Kustomize manifests; `make up` / `down` / `reset` / `restore` | M0 | CI-4 |
-| CI-6 | `deploy-k3d` job: temporary cluster, `/readyz` and ingress checks | M0 | CI-4, CI-5 |
-| CI-9 | Publish images to GHCR on merge (built-in token) | M0 | CI-4 |
-| CI-12 | `secret-scan` with gitleaks | M0 | CI-1 |
-| CI-11a | Ruleset with M0 checks (user approves applying it) | M0, last | CI-0, 1, 2, 3, 4, 6, 12 green on `main` |
-| CI-7 | `e2e-k3d` Gherkin job with contract validation and `@US-` report | M1 | CI-6, Gherkin test setup, first Accounts feature |
-| CI-8 | `k6-smoke` on every PR | M1 | CI-6 |
-| CI-11b | Add `e2e-k3d` and `k6-smoke` to required checks (user approves) | M1, last | CI-7, CI-8 green on `main` |
-| CI-10 | Load workflow: scenarios 2, 3, 6 nightly or on demand; 4, 5, 7 manual; fresh cluster; results kept | Before release | CI-8, seed scripts |
+| CI-0 (#1) | GitHub App for agents, token script, deny rules (user approves creating the App) | M0, first | — |
+| CI-1 (#2) | Pipeline skeleton: build, vet, golangci-lint, OpenAPI lint, `pr-title`, `commits` | M0 | CI-0, repository scaffold |
+| CI-2 (#3) | `test` job: `-race`, SQLite, Valkey via Testcontainers | M0 | CI-1 |
+| CI-3 (#4) | `coverage` job (report, then per-service gate) | M0 → M1 | CI-2 |
+| CI-4 (#5) | Dockerfiles (Auth, TODO, Swagger UI; multi-stage, non-root); `build` job | M0 | CI-1 |
+| CI-5 (#6) | Kustomize manifests; `make up` / `down` / `reset` / `restore` | M0 | CI-4 |
+| CI-6 (#7) | `deploy-k3d` job: temporary cluster, `/readyz` and ingress checks | M0 | CI-4, CI-5 |
+| CI-9 (#8) | Publish images to GHCR on merge (built-in token) | M0 | CI-4 |
+| CI-12 (#9) | `secret-scan` with gitleaks | M0 | CI-1 |
+| CI-11a (#10) | Ruleset with M0 checks (user approves applying it) | M0, last | CI-0, 1, 2, 3, 4, 6, 12 green on `main` |
+| CI-7 (#11) | `e2e-k3d` Gherkin job with contract validation and `@US-` report | M1 | CI-6, Gherkin test setup, first Accounts feature |
+| CI-8 (#12) | `k6-smoke` on every PR | M1 | CI-6 |
+| CI-11b (#13) | Add `e2e-k3d` and `k6-smoke` to required checks (user approves) | M1, last | CI-7, CI-8 green on `main` |
+| CI-10 (#14) | Load workflow: scenarios 2, 3, 6 nightly or on demand; 4, 5, 7 manual; fresh cluster; results kept | Before release | CI-8, seed scripts |

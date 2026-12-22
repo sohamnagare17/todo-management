@@ -27,7 +27,7 @@ An **API-only task management backend in Go** for **individuals and teams**. It 
 | 5 | API design | ✅ Complete: API-1 to API-20; `api/auth.yaml`, `api/todo.yaml`, [docs/04-api-design/](docs/04-api-design/api-conventions.md) |
 | 6 | Database design | ✅ Complete: DBD-1 to DBD-15; pushed e4cc8b7; [docs/05-database-design/](docs/05-database-design/todo-schema.md) |
 | 7 | Testing strategy | ✅ Complete: TST-1 to TST-10; [docs/06-testing/test-strategy.md](docs/06-testing/test-strategy.md) |
-| 8 | Delivery plan | 🔄 Documented: DLV-1 to DLV-17 ([docs/07-delivery-plan/](docs/07-delivery-plan/)); GitHub Issues pending |
+| 8 | Delivery plan | ✅ Complete: DLV-1 to DLV-17; [docs/07-delivery-plan/](docs/07-delivery-plan/); issues #1–#68 |
 | 9 | Implementation (PH-1) | ⏳ Not started |
 
 ## Key constraints
@@ -40,7 +40,7 @@ An **API-only task management backend in Go** for **individuals and teams**. It 
 - No Git or GitHub actions without the user's explicit approval.
 
 ## Pending work
-- Phase 8: Delivery plan documented; commit and GitHub Issues pending. See [PROGRESS.md](PROGRESS.md).
+- Phase 9: Implementation (not started; awaiting the user's go-ahead). See [PROGRESS.md](PROGRESS.md).
 
 ## Exact next action
-**Phase 8:** commit the delivery plan, then create GitHub Milestones M0–M8, labels and the 68 issues from [work-breakdown.md](docs/07-delivery-plan/work-breakdown.md) and [ci-cd-plan.md](docs/07-delivery-plan/ci-cd-plan.md), each step with approval.
+**Phase 8 complete** (issues #1–#68 on GitHub). Next: **Phase 9, Implementation**, starting with M0; first CI-0 (#1), which needs the user's approval to create the agents' GitHub App.
