@@ -8,7 +8,7 @@ Approved 2026-12-22 (DLV-1 to DLV-7). Architecture: ARC-11 to ARC-14 ([ADR-007](
 - `commits` check: every commit in the PR is validated with commitlint (TRN-8).
 
 ## Agent identity (DLV-4)
-Agents act through a **GitHub App** (`todo-agents[bot]`) installed on this repository only, using 1-hour installation tokens. The private key is stored outside the repository and never committed.
+Setup steps: [agent-github-app.md](agent-github-app.md). Agents act through a **GitHub App** (`todo-agents[bot]`) installed on this repository only, using 1-hour installation tokens. The private key is stored outside the repository and never committed.
 
 | Permission | Level |
 |------------|-------|
