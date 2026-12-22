@@ -33,5 +33,6 @@ make help    # list targets
 make build   # build every module
 make test    # run unit tests
 make vet     # go vet
+make lint    # golangci-lint (install: https://golangci-lint.run)
 make fmt     # format code
 ```

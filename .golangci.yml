@@ -1,0 +1,8 @@
+# golangci-lint v2 config (CI-1). Default linters plus format checks.
+version: "2"
+linters:
+  default: standard
+formatters:
+  enable:
+    - gofmt
+    - goimports
