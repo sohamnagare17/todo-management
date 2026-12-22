@@ -1,0 +1,6 @@
+# Keep LF line endings in the working copy on every OS, so gofmt, shell scripts
+# and Makefiles behave the same on Windows and in CI.
+* text=auto eol=lf
+
+*.png binary
+*.jpg binary
