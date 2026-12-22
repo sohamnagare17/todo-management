@@ -1,7 +1,7 @@
 # Progress
 
 ## Current phase
-**Phase 3.5: Requirements Reconciliation is complete** (2026-12-22), pending its commit. Engineering and delivery requirements reconciled (TRN-1 to TRN-11). Next: Phase 4, Architecture.
+**Phase 4: Architecture is complete** (2026-12-22): ARC-1 to ARC-14 approved; commit pending. Next: Phase 5, API design (PH-1).
 
 Phase 3 steps: (1) settle open questions; (2) functional requirements per feature area (FR-xxx, each approved by the user); (3) non-functional requirements; (4) user stories with acceptance criteria (US-xxx); (5) consistency check, document updates, commit after approval.
 
@@ -44,10 +44,19 @@ Phase 3 steps: (1) settle open questions; (2) functional requirements per featur
 | 2026-12-22 | Step 5: consistency check passed (all FRs covered, no missing IDs or broken links, no secrets); Phase 3 committed and pushed (6a871af). **Phase 3 complete.** |
 | 2026-12-22 | Phase 3.5: engineering and delivery requirements reviewed; TRN-1 to TRN-10 approved and recorded; GIT-1 approved; NFRs adjusted for local Kubernetes (REL-01, REL-03, PRIV-02, PERF-01–03, MNT-02); engineering NFRs added; source mapping kept locally in `local/`. No FR or user story changed. |
 | 2026-12-22 | Q16 resolved: no scope reduction (TRN-11). Full V1 stays; incremental delivery in delivery-plan order. **Phase 3.5 complete.** |
+| 2026-12-22 | Phase 4 started. Q1: Auth owns the profile; TODO keeps a read-only copy (ARC-1, ADR-001). |
+| 2026-12-22 | Q2: sessions in a shared Valkey store; Auth writes, TODO reads (ARC-2, ADR-002). |
+| 2026-12-22 | Q3: Valkey Streams outbox plus an internal ownership check (ARC-3, ARC-4 delegated, ADR-003). Q18 resolved. |
+| 2026-12-22 | Q4: one repository, one Go module per service, shared contracts module (ARC-5); go-kit layers (ARC-6 delegated); ADR-004. |
+| 2026-12-22 | Q5: one replica per service owning its SQLite file (ARC-7); Valkey usage and driver (ARC-8 delegated); ADR-005. Q19 resolved by design, to be verified with k6. |
+| 2026-12-22 | Q6: in-process jobs; reminders in SQLite with transactional delivery (ARC-9); expiry on read and backups (ARC-10 delegated); ADR-006. |
+| 2026-12-22 | Q7: k3d for local and CI clusters (ARC-11); routing, Swagger UI, Kustomize, config and secrets (ARC-12 delegated); ADR-007. Q20 resolved. |
+| 2026-12-22 | Q8: GitHub Actions with a temporary k3d cluster (ARC-13); pipeline stages and observability (ARC-14 delegated); ADR-008. Architecture overview written. All architecture questions answered. |
+| 2026-12-22 | User approved the Phase 4 architecture, including all delegated details (ARC-4, 6, 8, 10, 12, 14). **Phase 4 complete.** |
 
 ## Pending activities
-1. Phase 3.5: commit and push (needs approval).
-2. Phase 4: Architecture (after Phase 3.5 is committed and the user gives the go-ahead).
+1. Phase 4: commit and push (needs approval).
+2. Phase 5: API design (OpenAPI specification), after the user gives the go-ahead.
 
 ## Unresolved questions
 Found while documenting the approved scope. None of them change an approved decision; each needs a user decision, normally during Phase 3.
@@ -56,9 +65,6 @@ New questions are added here.
 
 | # | Question | Context |
 |---|----------|---------|
-| Q18 | How do the Auth and TODO services keep data consistent across services, e.g. on account deletion (NFR-REL-04, ACS-5, ACS-8)? | Phase 4 |
-| Q19 | Can SQLite sustain 200 requests/s (NFR-PERF-03)? | Phase 4, then k6 |
-| Q20 | kind, k3d or k3s for local Kubernetes (TRN-7)? | Phase 4 |
 
 ## Decisions awaiting approval
 | ID | Decision |
@@ -69,4 +75,4 @@ New questions are added here.
 Approved as GIT-1, with Conventional Commits (TRN-8) and the multi-agent workflow (TRN-9). Every Git step (commit, push, repository changes, merges) needs the user's explicit approval. Every commit is checked for secrets and personal data first. Repository: public `todo-management` (GIT-2, TRN-1).
 
 ## Next recommended action
-Commit Phase 3.5 (with approval); then start Phase 4 (Architecture) when the user gives the go-ahead.
+Commit Phase 4 (with approval); then start Phase 5 (API design) when the user gives the go-ahead.

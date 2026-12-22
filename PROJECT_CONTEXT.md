@@ -12,6 +12,7 @@ An **API-only task management backend in Go** for **individuals and teams**. It 
 - Functional requirements (FR-xxx): [docs/02-requirements/functional-requirements.md](docs/02-requirements/functional-requirements.md)
 - Non-functional requirements (NFR-xxx): [docs/02-requirements/non-functional-requirements.md](docs/02-requirements/non-functional-requirements.md)
 - User stories (US-xxx) and traceability matrix: [docs/02-requirements/user-stories.md](docs/02-requirements/user-stories.md)
+- Architecture overview and ADRs: [docs/03-architecture/architecture-overview.md](docs/03-architecture/architecture-overview.md)
 - All decisions and their status: [DECISION_LOG.md](DECISION_LOG.md)
 - Detailed progress and open questions: [PROGRESS.md](PROGRESS.md)
 
@@ -21,8 +22,9 @@ An **API-only task management backend in Go** for **individuals and teams**. It 
 | 1 | Product Discovery | ✅ Complete. V1 scope approved 2026-12-21 |
 | 2 | Documentation Foundation | ✅ Complete (2026-12-21). Repository: https://github.com/sohamnagare17/todo-management |
 | 3 | Feature Definition & Functional Requirements | ✅ Complete (2026-12-22): 73 FRs, NFRs, 77 user stories |
-| 3.5 | Requirements Reconciliation (engineering & delivery) | ✅ Complete (2026-12-22): TRN-1 to TRN-11; full V1 kept (TRN-11); commit pending |
-| 4+ | Architecture → API design → Database design → Testing → Delivery plan, then implementation (PH-1) | ⏳ Not started |
+| 3.5 | Requirements Reconciliation (engineering & delivery) | ✅ Complete (2026-12-22): TRN-1 to TRN-11; full V1 kept (TRN-11) |
+| 4 | Architecture | ✅ Complete (2026-12-22): ARC-1 to ARC-14, 8 ADRs |
+| 5+ | API design → Database design → Testing → Delivery plan, then implementation (PH-1) | ⏳ Not started |
 
 ## Key constraints
 - Stack: **Go, go-kit, Valkey, SQLite** (TRN-2). Services: at least **Auth** and **TODO** (TRN-3). Product: **API only** (SC-1 / N1); Swagger UI is developer documentation (TRN-6).
@@ -34,7 +36,7 @@ An **API-only task management backend in Go** for **individuals and teams**. It 
 - No Git or GitHub actions without the user's explicit approval.
 
 ## Pending work
-- Phase 3.5 commit. See [PROGRESS.md](PROGRESS.md).
+- Phase 4 commit; then Phase 5 (API design). See [PROGRESS.md](PROGRESS.md).
 
 ## Exact next action
-Commit Phase 3.5 (with approval). Then **Phase 4: Architecture** (PH-1): start when the user gives the go-ahead: agree the phase scope, then ask the first architecture question. Record decisions as ADRs (I-7) and in DECISION_LOG.md.
+Commit Phase 4 (with approval). Then **Phase 5: API design** (PH-1): start when the user gives the go-ahead.
