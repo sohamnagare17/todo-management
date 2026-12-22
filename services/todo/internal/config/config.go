@@ -18,6 +18,9 @@ type Config struct {
 	ShutdownTimeout time.Duration
 	// DBPath is the SQLite file (ARC-7); empty means the service default.
 	DBPath string
+	// ValkeyAddr (host:port) and ValkeyPassword reach Valkey (ARC-8). The password is never logged.
+	ValkeyAddr     string
+	ValkeyPassword string
 	// ServiceSecret authenticates internal cluster-only calls (ARC-4). Never logged.
 	ServiceSecret string
 }
@@ -50,6 +53,11 @@ func Load(getenv func(string) string, requireSecret bool) (Config, error) {
 		c.ShutdownTimeout = d
 	}
 	c.DBPath = getenv("DB_PATH")
+	c.ValkeyAddr = getenv("VALKEY_ADDR")
+	if c.ValkeyAddr == "" {
+		c.ValkeyAddr = "localhost:6379"
+	}
+	c.ValkeyPassword = getenv("VALKEY_PASSWORD")
 	c.ServiceSecret = getenv("SERVICE_SECRET")
 	if requireSecret && len(c.ServiceSecret) < 32 {
 		return Config{}, fmt.Errorf("SERVICE_SECRET must be set and at least 32 characters")
