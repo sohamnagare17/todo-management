@@ -1,7 +1,7 @@
 # Progress
 
 ## Current phase
-**Phase 3: Feature Definition & Functional Requirements is in progress** (started 2026-12-21). Step 4 of 5: user stories.
+**Phase 3: Feature Definition & Functional Requirements is complete** (2026-12-22): 73 FRs, NFRs and 77 user stories approved and pushed. Next: Phase 4, Architecture (PH-1).
 
 Phase 3 steps: (1) settle open questions; (2) functional requirements per feature area (FR-xxx, each approved by the user); (3) non-functional requirements; (4) user stories with acceptance criteria (US-xxx); (5) consistency check, document updates, commit after approval.
 
@@ -41,10 +41,9 @@ Phase 3 steps: (1) settle open questions; (2) functional requirements per featur
 | 2026-12-21 | User story format, scope and batching approved (US-1). Batch 1 (ACC + WS) approved and written (US-ACC-01 to 08, US-WS-01 to 13; gaps G1 and G2 resolved as ACS-7 and ACS-8, FR-ACC-02 and FR-ACC-08 updated). |
 | 2026-12-21 | Batch 2 (TSK + ASG + COL) drafted; review feedback applied: G3, G4 (with clarification), G5 approved (TK-6, TK-7, AS-6; FR-TSK-01/04/08 and FR-ASG-04 updated). Q15 resolved: the user confirmed OD-1 stays Approved. **Batch 2 approved and written** (US-TSK-01 to 11, US-ASG-01 to 08, US-COL-01 to 10). |
 | 2026-12-22 | Batch 3 (HIS + NTF + VW + API) approved and written (US-HIS-01–05, US-NTF-01–07, US-VW-01–06, US-API-01–09); gaps G6–G8 approved as HI-6, RE-8, NT-2. **Step 4 complete: 77 stories, all 73 FRs covered.** |
+| 2026-12-22 | Step 5: consistency check passed (all FRs covered, no missing IDs or broken links, no secrets); Phase 3 committed and pushed (6a871af). **Phase 3 complete.** |
 
-## Pending activities
-1. Phase 3, step 4: user stories with acceptance criteria in `docs/02-requirements/user-stories.md`.
-2. Phase 3, step 5: consistency check, document updates, commit.
+1. Phase 4: Architecture (not started; awaiting the user's go-ahead).
 
 ## Unresolved questions
 Found while documenting the approved scope. None of them change an approved decision; each needs a user decision, normally during Phase 3.
@@ -74,4 +73,4 @@ Each step that needs approval waits for the user's explicit approval.
 Every commit is checked for secrets and personal data first.
 
 ## Next recommended action
-Step 5: final Phase 3 consistency check, document updates, then the user approves the Phase 3 commit and push.
+Start Phase 4 (Architecture) when the user gives the go-ahead: agree its scope and the first architecture question, recording decisions as ADRs (I-7) and in the decision log.

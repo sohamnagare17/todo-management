@@ -20,7 +20,7 @@ An **API-only task management backend in Go** for **individuals and teams**. It 
 |---|-------|--------|
 | 1 | Product Discovery | ✅ Complete. V1 scope approved 2026-12-21 |
 | 2 | Documentation Foundation | ✅ Complete (2026-12-21). Repository: https://github.com/sohamnagare17/todo-management |
-| 3 | Feature Definition & Functional Requirements | 🔄 In progress (started 2026-12-21): requirements and all 77 user stories approved; consistency check done; commit pending |
+| 3 | Feature Definition & Functional Requirements | ✅ Complete (2026-12-22): 73 FRs, NFRs, 77 user stories |
 | 4+ | Architecture → API design → Database design → Testing → Delivery plan, then implementation (PH-1) | ⏳ Not started |
 
 ## Key constraints
@@ -33,4 +33,4 @@ An **API-only task management backend in Go** for **individuals and teams**. It 
 - Phase 3: functional requirements, non-functional requirements, user stories (see [PROGRESS.md](PROGRESS.md)).
 
 ## Exact next action
-**Phase 3, step 4:** functional and non-functional requirements are approved. Story format approved (US-1). All 77 user stories approved (Batches 1–3). Next: **step 5**, the Phase 3 consistency check, then the user approves the commit (`docs/02-requirements/`).
+**Phase 4: Architecture** is next (PH-1). Start when the user gives the go-ahead: agree the phase scope, then ask the first architecture question. Record decisions as ADRs (I-7) and in DECISION_LOG.md.
