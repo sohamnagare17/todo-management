@@ -1,0 +1,24 @@
+# Build context is the repository root (CI-4). Keep go.work, module sources and api/.
+.git
+.github
+.claude
+.vscode
+.idea
+local/
+data/
+coverage/
+bin/
+docs/
+features/
+**/*.db
+**/*.test
+**/*.out
+**/*_test.go
+tests/e2e/
+!tests/e2e/go.mod
+!tests/e2e/go.sum
+.env
+.env.*
+*.pem
+*.key
+*.md
