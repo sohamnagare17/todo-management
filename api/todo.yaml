@@ -1,0 +1,1697 @@
+openapi: 3.1.0
+info:
+  title: TODO Management - TODO Service
+  version: "1.0.0"
+  description: Workspaces, tasks, collaboration, history, notifications and views (ARC-1). Conventions in docs/04-api-design/api-conventions.md (API-2).
+servers:
+  - url: /
+tags:
+  - name: Workspaces
+  - name: Invites
+  - name: Ownership
+  - name: Tasks
+  - name: Assignment
+  - name: Collaboration
+  - name: History
+  - name: Notifications
+  - name: Views
+  - name: Internal
+  - name: Operations
+security:
+  - bearerAuth: []
+paths:
+  # ---------- Workspaces & membership (API-5) ----------
+  /v1/workspaces:
+    post:
+      tags: [Workspaces]
+      operationId: createWorkspace
+      summary: Create a team workspace; creator becomes Owner (FR-WS-01)
+      parameters:
+        - $ref: '#/components/parameters/IdempotencyKey'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [name]
+              properties:
+                name: { $ref: '#/components/schemas/WorkspaceName' }
+                timeZone: { $ref: '#/components/schemas/TimeZone' }
+      responses:
+        '201': { $ref: '#/components/responses/WorkspaceOk' }
+        '400': { $ref: '#/components/responses/ValidationError' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '409': { $ref: '#/components/responses/Conflict' }
+    get:
+      tags: [Workspaces]
+      operationId: listWorkspaces
+      summary: List my workspaces with my role; deleted ones only to their Owner (FR-WS-02)
+      parameters:
+        - $ref: '#/components/parameters/Limit'
+        - $ref: '#/components/parameters/Cursor'
+      responses:
+        '200':
+          description: Page of workspaces.
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: '#/components/schemas/Page'
+                  - properties:
+                      items: { type: array, items: { $ref: '#/components/schemas/Workspace' } }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+  /v1/workspaces/{wsId}:
+    parameters:
+      - $ref: '#/components/parameters/WsId'
+    get:
+      tags: [Workspaces]
+      operationId: getWorkspace
+      summary: View a workspace (FR-WS-02)
+      responses:
+        '200': { $ref: '#/components/responses/WorkspaceOk' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '404': { $ref: '#/components/responses/NotFound' }
+    patch:
+      tags: [Workspaces]
+      operationId: updateWorkspace
+      summary: Rename or change time zone; Owner only (FR-WS-04)
+      parameters:
+        - $ref: '#/components/parameters/IfMatch'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              minProperties: 1
+              additionalProperties: false
+              properties:
+                name: { $ref: '#/components/schemas/WorkspaceName' }
+                timeZone: { $ref: '#/components/schemas/TimeZone' }
+      responses:
+        '200': { $ref: '#/components/responses/WorkspaceOk' }
+        '400': { $ref: '#/components/responses/ValidationError' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '404': { $ref: '#/components/responses/NotFound' }
+        '412': { $ref: '#/components/responses/PreconditionFailed' }
+        '428': { $ref: '#/components/responses/PreconditionRequired' }
+    delete:
+      tags: [Workspaces]
+      operationId: deleteWorkspace
+      summary: Soft-delete a team workspace; Owner only (FR-WS-11)
+      responses:
+        '204': { description: Deleted; restorable for 30 days. }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '404': { $ref: '#/components/responses/NotFound' }
+        '409': { $ref: '#/components/responses/Conflict' }
+  /v1/workspaces/{wsId}/restore:
+    parameters:
+      - $ref: '#/components/parameters/WsId'
+    post:
+      tags: [Workspaces]
+      operationId: restoreWorkspace
+      summary: Restore a deleted workspace within 30 days; Owner only (FR-WS-12)
+      responses:
+        '200': { $ref: '#/components/responses/WorkspaceOk' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '404': { $ref: '#/components/responses/NotFound' }
+        '409': { $ref: '#/components/responses/Conflict' }
+  /v1/workspaces/{wsId}/members:
+    parameters:
+      - $ref: '#/components/parameters/WsId'
+    get:
+      tags: [Workspaces]
+      operationId: listMembers
+      summary: Members and roles (FR-WS-03)
+      parameters:
+        - $ref: '#/components/parameters/Limit'
+        - $ref: '#/components/parameters/Cursor'
+      responses:
+        '200':
+          description: Page of members.
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: '#/components/schemas/Page'
+                  - properties:
+                      items: { type: array, items: { $ref: '#/components/schemas/Member' } }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '404': { $ref: '#/components/responses/NotFound' }
+  /v1/workspaces/{wsId}/members/{userId}:
+    parameters:
+      - $ref: '#/components/parameters/WsId'
+      - $ref: '#/components/parameters/UserId'
+    delete:
+      tags: [Workspaces]
+      operationId: removeMember
+      summary: Remove a Member; Owner only (FR-WS-09)
+      responses:
+        '204': { description: Removed. }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '404': { $ref: '#/components/responses/NotFound' }
+        '409': { $ref: '#/components/responses/Conflict' }
+  /v1/workspaces/{wsId}/leave:
+    parameters:
+      - $ref: '#/components/parameters/WsId'
+    post:
+      tags: [Workspaces]
+      operationId: leaveWorkspace
+      summary: Leave a team workspace; the Owner must transfer first (FR-WS-08)
+      responses:
+        '204': { description: Left. }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '404': { $ref: '#/components/responses/NotFound' }
+        '409': { $ref: '#/components/responses/Conflict' }
+  /v1/workspaces/{wsId}/invites:
+    parameters:
+      - $ref: '#/components/parameters/WsId'
+    post:
+      tags: [Invites]
+      operationId: createInvite
+      summary: Invite a user by username; Owner only (FR-WS-05)
+      parameters:
+        - $ref: '#/components/parameters/IdempotencyKey'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [username]
+              properties:
+                username: { type: string }
+      responses:
+        '201': { $ref: '#/components/responses/InviteOk' }
+        '400': { $ref: '#/components/responses/ValidationError' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '404': { $ref: '#/components/responses/NotFound' }
+        '409': { $ref: '#/components/responses/Conflict' }
+    get:
+      tags: [Invites]
+      operationId: listWorkspaceInvites
+      summary: Pending invites; Owner only (FR-WS-07)
+      parameters:
+        - $ref: '#/components/parameters/Limit'
+        - $ref: '#/components/parameters/Cursor'
+      responses:
+        '200': { $ref: '#/components/responses/InvitePage' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '404': { $ref: '#/components/responses/NotFound' }
+  /v1/invites/{inviteId}:
+    parameters:
+      - $ref: '#/components/parameters/InviteId'
+    delete:
+      tags: [Invites]
+      operationId: revokeInvite
+      summary: Revoke a pending invite; Owner only (FR-WS-07)
+      responses:
+        '204': { description: Revoked. }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '404': { $ref: '#/components/responses/NotFound' }
+        '409': { $ref: '#/components/responses/Conflict' }
+  /v1/me/invites:
+    get:
+      tags: [Invites]
+      operationId: listMyInvites
+      summary: Invites I received (FR-WS-06)
+      parameters:
+        - $ref: '#/components/parameters/Limit'
+        - $ref: '#/components/parameters/Cursor'
+      responses:
+        '200': { $ref: '#/components/responses/InvitePage' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+  /v1/invites/{inviteId}/accept:
+    parameters:
+      - $ref: '#/components/parameters/InviteId'
+    post:
+      tags: [Invites]
+      operationId: acceptInvite
+      summary: Accept an invite (FR-WS-06)
+      responses:
+        '204': { description: Joined the workspace. }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '404': { $ref: '#/components/responses/NotFound' }
+        '409': { $ref: '#/components/responses/Conflict' }
+  /v1/invites/{inviteId}/decline:
+    parameters:
+      - $ref: '#/components/parameters/InviteId'
+    post:
+      tags: [Invites]
+      operationId: declineInvite
+      summary: Decline an invite (FR-WS-06)
+      responses:
+        '204': { description: Declined. }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '404': { $ref: '#/components/responses/NotFound' }
+        '409': { $ref: '#/components/responses/Conflict' }
+  /v1/workspaces/{wsId}/ownership-transfer:
+    parameters:
+      - $ref: '#/components/parameters/WsId'
+    post:
+      tags: [Ownership]
+      operationId: offerOwnership
+      summary: Offer ownership to a Member; one pending at a time (FR-WS-10)
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [targetUserId]
+              properties:
+                targetUserId: { type: string, format: uuid }
+      responses:
+        '201': { $ref: '#/components/responses/TransferOk' }
+        '400': { $ref: '#/components/responses/ValidationError' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '404': { $ref: '#/components/responses/NotFound' }
+        '409': { $ref: '#/components/responses/Conflict' }
+    get:
+      tags: [Ownership]
+      operationId: getOwnershipTransfer
+      summary: View the pending ownership offer (FR-WS-10)
+      responses:
+        '200': { $ref: '#/components/responses/TransferOk' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '404': { $ref: '#/components/responses/NotFound' }
+    delete:
+      tags: [Ownership]
+      operationId: withdrawOwnershipTransfer
+      summary: Withdraw the pending offer; Owner only (FR-WS-10)
+      responses:
+        '204': { description: Withdrawn. }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '404': { $ref: '#/components/responses/NotFound' }
+  /v1/workspaces/{wsId}/ownership-transfer/accept:
+    parameters:
+      - $ref: '#/components/parameters/WsId'
+    post:
+      tags: [Ownership]
+      operationId: acceptOwnership
+      summary: Accept the offer; old Owner becomes a Member (FR-WS-10)
+      responses:
+        '204': { description: Ownership transferred. }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '404': { $ref: '#/components/responses/NotFound' }
+        '409': { $ref: '#/components/responses/Conflict' }
+  /v1/workspaces/{wsId}/ownership-transfer/decline:
+    parameters:
+      - $ref: '#/components/parameters/WsId'
+    post:
+      tags: [Ownership]
+      operationId: declineOwnership
+      summary: Decline the offer (FR-WS-10)
+      responses:
+        '204': { description: Declined. }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '404': { $ref: '#/components/responses/NotFound' }
+        '409': { $ref: '#/components/responses/Conflict' }
+  /internal/v1/users/{userId}/owns-team:
+    parameters:
+      - $ref: '#/components/parameters/UserId'
+    get:
+      tags: [Internal]
+      operationId: ownsTeam
+      summary: Cluster-only check used by Auth before account deletion (ARC-3, ARC-4)
+      security:
+        - serviceSecret: []
+      responses:
+        '200':
+          description: Result.
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [ownsTeam]
+                properties:
+                  ownsTeam: { type: boolean }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+  # ---------- Tasks (API-7) ----------
+  /v1/workspaces/{wsId}/tasks:
+    parameters:
+      - $ref: '#/components/parameters/WsId'
+    post:
+      tags: [Tasks]
+      operationId: createTask
+      summary: Create a task (FR-TSK-01)
+      parameters:
+        - $ref: '#/components/parameters/IdempotencyKey'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [title]
+              properties:
+                title: { $ref: '#/components/schemas/TaskTitle' }
+                description: { $ref: '#/components/schemas/TaskDescription' }
+                due: { $ref: '#/components/schemas/Due' }
+                priority: { $ref: '#/components/schemas/Priority' }
+      responses:
+        '201': { $ref: '#/components/responses/TaskOk' }
+        '400': { $ref: '#/components/responses/ValidationError' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '404': { $ref: '#/components/responses/NotFound' }
+        '409': { $ref: '#/components/responses/Conflict' }
+    get:
+      tags: [Tasks]
+      operationId: listTasks
+      summary: List tasks; default sort priority, due, created; filters and search (FR-TSK-02, FR-VW-05, 06)
+      parameters:
+        - $ref: '#/components/parameters/Limit'
+        - $ref: '#/components/parameters/Cursor'
+        - $ref: '#/components/parameters/FStatus'
+        - $ref: '#/components/parameters/FPriority'
+        - $ref: '#/components/parameters/FAssignee'
+        - $ref: '#/components/parameters/FCreator'
+        - $ref: '#/components/parameters/FDueFrom'
+        - $ref: '#/components/parameters/FDueTo'
+        - $ref: '#/components/parameters/FOverdue'
+        - $ref: '#/components/parameters/FWatched'
+        - $ref: '#/components/parameters/Q'
+      responses:
+        '200': { $ref: '#/components/responses/TaskPage' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '404': { $ref: '#/components/responses/NotFound' }
+  /v1/tasks/{taskId}:
+    parameters:
+      - $ref: '#/components/parameters/TaskId'
+    get:
+      tags: [Tasks]
+      operationId: getTask
+      summary: View a task; a deleted task returns its deleted fields (FR-TSK-02)
+      responses:
+        '200': { $ref: '#/components/responses/TaskOk' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '404': { $ref: '#/components/responses/NotFound' }
+    patch:
+      tags: [Tasks]
+      operationId: updateTask
+      summary: Edit title, description, due, priority; creator, assignee or Owner (FR-TSK-03)
+      parameters:
+        - $ref: '#/components/parameters/IfMatch'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              minProperties: 1
+              additionalProperties: false
+              properties:
+                title: { $ref: '#/components/schemas/TaskTitle' }
+                description: { $ref: '#/components/schemas/TaskDescription' }
+                due:
+                  oneOf:
+                    - $ref: '#/components/schemas/Due'
+                    - type: 'null'
+                  description: null clears the due date.
+                priority: { $ref: '#/components/schemas/Priority' }
+      responses:
+        '200': { $ref: '#/components/responses/TaskOk' }
+        '400': { $ref: '#/components/responses/ValidationError' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '404': { $ref: '#/components/responses/NotFound' }
+        '409': { $ref: '#/components/responses/Conflict' }
+        '412': { $ref: '#/components/responses/PreconditionFailed' }
+        '428': { $ref: '#/components/responses/PreconditionRequired' }
+    delete:
+      tags: [Tasks]
+      operationId: deleteTask
+      summary: Soft-delete; creator, assignee or Owner (FR-TSK-06)
+      responses:
+        '204': { description: Moved to the trash. }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '404': { $ref: '#/components/responses/NotFound' }
+        '409': { $ref: '#/components/responses/Conflict' }
+  /v1/tasks/{taskId}/status:
+    parameters:
+      - $ref: '#/components/parameters/TaskId'
+    post:
+      tags: [Tasks]
+      operationId: changeTaskStatus
+      summary: Change status along guided transitions, or change the reason while Blocked; assignee or Owner (FR-TSK-04)
+      parameters:
+        - $ref: '#/components/parameters/IfMatch'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [status]
+              properties:
+                status: { $ref: '#/components/schemas/TaskStatus' }
+                blockedReason: { type: string, minLength: 1, maxLength: 500, description: Required when status is blocked. }
+      responses:
+        '200':
+          description: Updated task; when Blocked, notices include `blocked_reason_visible_to_team`.
+          headers:
+            ETag: { $ref: '#/components/headers/ETag' }
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: '#/components/schemas/Task'
+                  - type: object
+                    properties:
+                      notices: { type: array, items: { type: string } }
+        '400': { $ref: '#/components/responses/ValidationError' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '404': { $ref: '#/components/responses/NotFound' }
+        '409': { $ref: '#/components/responses/Conflict' }
+        '412': { $ref: '#/components/responses/PreconditionFailed' }
+        '428': { $ref: '#/components/responses/PreconditionRequired' }
+  /v1/workspaces/{wsId}/trash:
+    parameters:
+      - $ref: '#/components/parameters/WsId'
+    get:
+      tags: [Tasks]
+      operationId: listTrash
+      summary: Deleted tasks, most recently deleted first (FR-TSK-07)
+      parameters:
+        - $ref: '#/components/parameters/Limit'
+        - $ref: '#/components/parameters/Cursor'
+      responses:
+        '200': { $ref: '#/components/responses/TaskPage' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '404': { $ref: '#/components/responses/NotFound' }
+  /v1/tasks/{taskId}/restore:
+    parameters:
+      - $ref: '#/components/parameters/TaskId'
+    post:
+      tags: [Tasks]
+      operationId: restoreTask
+      summary: Restore within 30 days; Owner, or the deleter while still a member (FR-TSK-08)
+      responses:
+        '200': { $ref: '#/components/responses/TaskOk' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '404': { $ref: '#/components/responses/NotFound' }
+        '409': { $ref: '#/components/responses/Conflict' }
+  # ---------- Assignment & watchers (API-9) ----------
+  /v1/tasks/{taskId}/assign:
+    parameters:
+      - $ref: '#/components/parameters/TaskId'
+    post:
+      tags: [Assignment]
+      operationId: assignTask
+      summary: Owner assigns any member (locked if someone else); a Member self-assigns an unassigned task (FR-ASG-01, 02)
+      parameters:
+        - $ref: '#/components/parameters/IfMatch'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [userId]
+              properties:
+                userId: { type: string, format: uuid }
+      responses:
+        '200': { $ref: '#/components/responses/TaskOk' }
+        '400': { $ref: '#/components/responses/ValidationError' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '404': { $ref: '#/components/responses/NotFound' }
+        '409': { $ref: '#/components/responses/Conflict' }
+        '412': { $ref: '#/components/responses/PreconditionFailed' }
+        '428': { $ref: '#/components/responses/PreconditionRequired' }
+  /v1/tasks/{taskId}/unassign:
+    parameters:
+      - $ref: '#/components/parameters/TaskId'
+    post:
+      tags: [Assignment]
+      operationId: unassignTask
+      summary: Owner unassigns anyone; a self-assigned assignee unassigns themselves (resets to To Do) (FR-ASG-01, 03)
+      parameters:
+        - $ref: '#/components/parameters/IfMatch'
+      responses:
+        '200': { $ref: '#/components/responses/TaskOk' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '404': { $ref: '#/components/responses/NotFound' }
+        '409': { $ref: '#/components/responses/Conflict' }
+        '412': { $ref: '#/components/responses/PreconditionFailed' }
+        '428': { $ref: '#/components/responses/PreconditionRequired' }
+  /v1/tasks/{taskId}/release-requests:
+    parameters:
+      - $ref: '#/components/parameters/TaskId'
+    post:
+      tags: [Assignment]
+      operationId: createReleaseRequest
+      summary: Ask to be unassigned from an Owner-assigned task (FR-ASG-04)
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [reason]
+              properties:
+                reason: { type: string, minLength: 1, maxLength: 500 }
+      responses:
+        '201': { $ref: '#/components/responses/ReleaseRequestOk' }
+        '400': { $ref: '#/components/responses/ValidationError' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '404': { $ref: '#/components/responses/NotFound' }
+        '409': { $ref: '#/components/responses/Conflict' }
+    get:
+      tags: [Assignment]
+      operationId: listTaskReleaseRequests
+      summary: Requests on a task and their outcomes (FR-ASG-04)
+      parameters:
+        - $ref: '#/components/parameters/Limit'
+        - $ref: '#/components/parameters/Cursor'
+      responses:
+        '200': { $ref: '#/components/responses/ReleaseRequestPage' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '404': { $ref: '#/components/responses/NotFound' }
+  /v1/workspaces/{wsId}/release-requests:
+    parameters:
+      - $ref: '#/components/parameters/WsId'
+    get:
+      tags: [Assignment]
+      operationId: listWorkspaceReleaseRequests
+      summary: Owner's queue of requests (FR-ASG-04)
+      parameters:
+        - { name: status, in: query, schema: { type: string, enum: [pending, approved, declined, withdrawn, cancelled] } }
+        - $ref: '#/components/parameters/Limit'
+        - $ref: '#/components/parameters/Cursor'
+      responses:
+        '200': { $ref: '#/components/responses/ReleaseRequestPage' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '404': { $ref: '#/components/responses/NotFound' }
+  /v1/release-requests/{reqId}:
+    parameters:
+      - $ref: '#/components/parameters/ReqId'
+    delete:
+      tags: [Assignment]
+      operationId: withdrawReleaseRequest
+      summary: Withdraw; requester only (FR-ASG-04)
+      responses:
+        '204': { description: Withdrawn. }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '404': { $ref: '#/components/responses/NotFound' }
+        '409': { $ref: '#/components/responses/Conflict' }
+  /v1/release-requests/{reqId}/approve:
+    parameters:
+      - $ref: '#/components/parameters/ReqId'
+    post:
+      tags: [Assignment]
+      operationId: approveReleaseRequest
+      summary: Approve; task returns to the pool as To Do; Owner only (FR-ASG-04)
+      responses:
+        '200': { $ref: '#/components/responses/TaskOk' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '404': { $ref: '#/components/responses/NotFound' }
+        '409': { $ref: '#/components/responses/Conflict' }
+  /v1/release-requests/{reqId}/decline:
+    parameters:
+      - $ref: '#/components/parameters/ReqId'
+    post:
+      tags: [Assignment]
+      operationId: declineReleaseRequest
+      summary: Decline; Owner only (FR-ASG-04)
+      responses:
+        '204': { description: Declined. }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '404': { $ref: '#/components/responses/NotFound' }
+        '409': { $ref: '#/components/responses/Conflict' }
+  /v1/tasks/{taskId}/watch:
+    parameters:
+      - $ref: '#/components/parameters/TaskId'
+    put:
+      tags: [Assignment]
+      operationId: watchTask
+      summary: Watch a task (caller only; repeatable) (FR-ASG-07)
+      responses:
+        '204': { description: Watching. }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '404': { $ref: '#/components/responses/NotFound' }
+        '409': { $ref: '#/components/responses/Conflict' }
+    delete:
+      tags: [Assignment]
+      operationId: unwatchTask
+      summary: Stop watching (FR-ASG-07)
+      responses:
+        '204': { description: Not watching. }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '404': { $ref: '#/components/responses/NotFound' }
+  /v1/tasks/{taskId}/watchers:
+    parameters:
+      - $ref: '#/components/parameters/TaskId'
+    get:
+      tags: [Assignment]
+      operationId: listWatchers
+      summary: Watcher list, visible to all members (FR-ASG-07)
+      parameters:
+        - $ref: '#/components/parameters/Limit'
+        - $ref: '#/components/parameters/Cursor'
+      responses:
+        '200':
+          description: Page of watchers.
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: '#/components/schemas/Page'
+                  - properties:
+                      items: { type: array, items: { $ref: '#/components/schemas/UserRef' } }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '404': { $ref: '#/components/responses/NotFound' }
+  # ---------- Collaboration (API-11) ----------
+  /v1/tasks/{taskId}/comments:
+    parameters:
+      - $ref: '#/components/parameters/TaskId'
+    post:
+      tags: [Collaboration]
+      operationId: addComment
+      summary: Add a comment; @username mentions of current members are recognised (FR-COL-01, 05)
+      parameters:
+        - $ref: '#/components/parameters/IdempotencyKey'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [body]
+              properties:
+                body: { $ref: '#/components/schemas/CommentBody' }
+      responses:
+        '201': { $ref: '#/components/responses/CommentOk' }
+        '400': { $ref: '#/components/responses/ValidationError' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '404': { $ref: '#/components/responses/NotFound' }
+        '409': { $ref: '#/components/responses/Conflict' }
+    get:
+      tags: [Collaboration]
+      operationId: listComments
+      summary: Comments oldest first; deleted ones as placeholders (FR-COL-02)
+      parameters:
+        - $ref: '#/components/parameters/Limit'
+        - $ref: '#/components/parameters/Cursor'
+      responses:
+        '200':
+          description: Page of comments.
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: '#/components/schemas/Page'
+                  - properties:
+                      items: { type: array, items: { $ref: '#/components/schemas/Comment' } }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '404': { $ref: '#/components/responses/NotFound' }
+  /v1/comments/{commentId}:
+    parameters:
+      - $ref: '#/components/parameters/CommentId'
+    patch:
+      tags: [Collaboration]
+      operationId: editComment
+      summary: Edit; author only (FR-COL-03)
+      parameters:
+        - $ref: '#/components/parameters/IfMatch'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [body]
+              properties:
+                body: { $ref: '#/components/schemas/CommentBody' }
+      responses:
+        '200': { $ref: '#/components/responses/CommentOk' }
+        '400': { $ref: '#/components/responses/ValidationError' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '404': { $ref: '#/components/responses/NotFound' }
+        '409': { $ref: '#/components/responses/Conflict' }
+        '412': { $ref: '#/components/responses/PreconditionFailed' }
+        '428': { $ref: '#/components/responses/PreconditionRequired' }
+    delete:
+      tags: [Collaboration]
+      operationId: deleteComment
+      summary: Delete; text and earlier versions are erased; author or Owner (FR-COL-04)
+      responses:
+        '204': { description: Deleted. }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '404': { $ref: '#/components/responses/NotFound' }
+  /v1/tasks/{taskId}/links:
+    parameters:
+      - $ref: '#/components/parameters/TaskId'
+    get:
+      tags: [Collaboration]
+      operationId: listLinks
+      summary: Related tasks and URLs (max 50, not paginated); links to deleted tasks omitted (FR-COL-06, 07)
+      responses:
+        '200':
+          description: Links.
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [items]
+                properties:
+                  items: { type: array, maxItems: 50, items: { $ref: '#/components/schemas/Link' } }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '404': { $ref: '#/components/responses/NotFound' }
+    post:
+      tags: [Collaboration]
+      operationId: addLink
+      summary: Add a related-task link or an external URL; task editors (FR-COL-06, 07)
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              oneOf:
+                - type: object
+                  required: [type, taskId]
+                  properties:
+                    type: { const: task }
+                    taskId: { type: string, format: uuid }
+                - type: object
+                  required: [type, url]
+                  properties:
+                    type: { const: url }
+                    url: { type: string, format: uri, maxLength: 2048, description: http or https only; never fetched. }
+                    title: { type: string, maxLength: 200 }
+      responses:
+        '201':
+          description: Link.
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Link' }
+        '400': { $ref: '#/components/responses/ValidationError' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '404': { $ref: '#/components/responses/NotFound' }
+        '409': { $ref: '#/components/responses/Conflict' }
+  /v1/links/{linkId}:
+    parameters:
+      - $ref: '#/components/parameters/LinkId'
+    delete:
+      tags: [Collaboration]
+      operationId: removeLink
+      summary: Remove a link; task editors (FR-COL-06, 07)
+      responses:
+        '204': { description: Removed. }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '404': { $ref: '#/components/responses/NotFound' }
+  /v1/tasks/{taskId}/checklist:
+    parameters:
+      - $ref: '#/components/parameters/TaskId'
+    get:
+      tags: [Collaboration]
+      operationId: listChecklist
+      summary: Checklist items in order (max 50, not paginated) (FR-COL-08)
+      responses:
+        '200': { $ref: '#/components/responses/ChecklistOk' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '404': { $ref: '#/components/responses/NotFound' }
+    post:
+      tags: [Collaboration]
+      operationId: addChecklistItem
+      summary: Add an item at the end; task editors (FR-COL-08)
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [text]
+              properties:
+                text: { type: string, minLength: 1, maxLength: 200 }
+      responses:
+        '201':
+          description: Item.
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/ChecklistItem' }
+        '400': { $ref: '#/components/responses/ValidationError' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '404': { $ref: '#/components/responses/NotFound' }
+        '409': { $ref: '#/components/responses/Conflict' }
+  /v1/tasks/{taskId}/checklist/order:
+    parameters:
+      - $ref: '#/components/parameters/TaskId'
+    put:
+      tags: [Collaboration]
+      operationId: reorderChecklist
+      summary: Reorder; must list exactly the current item IDs; not recorded in history (FR-COL-08)
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [itemIds]
+              properties:
+                itemIds: { type: array, maxItems: 50, items: { type: string, format: uuid } }
+      responses:
+        '200': { $ref: '#/components/responses/ChecklistOk' }
+        '400': { $ref: '#/components/responses/ValidationError' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '404': { $ref: '#/components/responses/NotFound' }
+  /v1/checklist-items/{itemId}:
+    parameters:
+      - $ref: '#/components/parameters/ItemId'
+    patch:
+      tags: [Collaboration]
+      operationId: updateChecklistItem
+      summary: Edit text (task editors) and/or check/uncheck (per C-G2) (FR-COL-08, 09)
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              minProperties: 1
+              additionalProperties: false
+              properties:
+                text: { type: string, minLength: 1, maxLength: 200 }
+                checked: { type: boolean }
+      responses:
+        '200':
+          description: Item.
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/ChecklistItem' }
+        '400': { $ref: '#/components/responses/ValidationError' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '404': { $ref: '#/components/responses/NotFound' }
+    delete:
+      tags: [Collaboration]
+      operationId: removeChecklistItem
+      summary: Remove an item; task editors (FR-COL-08)
+      responses:
+        '204': { description: Removed. }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '404': { $ref: '#/components/responses/NotFound' }
+  # ---------- History & activity feed (API-13) ----------
+  /v1/tasks/{taskId}/history:
+    parameters:
+      - $ref: '#/components/parameters/TaskId'
+    get:
+      tags: [History]
+      operationId: getTaskHistory
+      summary: Task history, newest first; readable while in the trash (FR-HIS-01, 03, 04, 07)
+      parameters:
+        - $ref: '#/components/parameters/Limit'
+        - $ref: '#/components/parameters/Cursor'
+      responses:
+        '200': { $ref: '#/components/responses/HistoryPage' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '404': { $ref: '#/components/responses/NotFound' }
+  /v1/workspaces/{wsId}/activity:
+    parameters:
+      - $ref: '#/components/parameters/WsId'
+    get:
+      tags: [History]
+      operationId: getWorkspaceActivity
+      summary: Workspace activity feed, newest first; filtered by role (VH-1, VH-2); summaries without comment text (FR-HIS-05, 06, 07)
+      parameters:
+        - { name: taskId, in: query, schema: { type: string, format: uuid } }
+        - { name: actorId, in: query, schema: { type: string, format: uuid } }
+        - { name: type, in: query, schema: { $ref: '#/components/schemas/EventType' } }
+        - $ref: '#/components/parameters/Limit'
+        - $ref: '#/components/parameters/Cursor'
+      responses:
+        '200': { $ref: '#/components/responses/HistoryPage' }
+        '400': { $ref: '#/components/responses/ValidationError' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '404': { $ref: '#/components/responses/NotFound' }
+  # ---------- Reminders & notifications (API-15) ----------
+  /v1/tasks/{taskId}/reminders:
+    parameters:
+      - $ref: '#/components/parameters/TaskId'
+    get:
+      tags: [Notifications]
+      operationId: listMyReminders
+      summary: My reminders on this task (max 5, not paginated) (FR-NTF-01)
+      responses:
+        '200':
+          description: Reminders.
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [items]
+                properties:
+                  items: { type: array, maxItems: 5, items: { $ref: '#/components/schemas/Reminder' } }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '404': { $ref: '#/components/responses/NotFound' }
+    post:
+      tags: [Notifications]
+      operationId: createReminder
+      summary: Set a reminder relative to the due date, for myself (FR-NTF-01)
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/ReminderInput' }
+      responses:
+        '201': { $ref: '#/components/responses/ReminderOk' }
+        '400': { $ref: '#/components/responses/ValidationError' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '404': { $ref: '#/components/responses/NotFound' }
+        '409': { $ref: '#/components/responses/Conflict' }
+  /v1/reminders/{reminderId}:
+    parameters:
+      - $ref: '#/components/parameters/ReminderId'
+    patch:
+      tags: [Notifications]
+      operationId: updateReminder
+      summary: Change a reminder; setter only (FR-NTF-01)
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/ReminderInput' }
+      responses:
+        '200': { $ref: '#/components/responses/ReminderOk' }
+        '400': { $ref: '#/components/responses/ValidationError' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '404': { $ref: '#/components/responses/NotFound' }
+        '409': { $ref: '#/components/responses/Conflict' }
+    delete:
+      tags: [Notifications]
+      operationId: deleteReminder
+      summary: Delete a reminder; setter only (FR-NTF-01)
+      responses:
+        '204': { description: Deleted. }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '404': { $ref: '#/components/responses/NotFound' }
+  /v1/me/notifications:
+    get:
+      tags: [Notifications]
+      operationId: listNotifications
+      summary: My notifications, newest first; muted types left out (FR-NTF-05)
+      parameters:
+        - { name: unread, in: query, schema: { type: boolean } }
+        - $ref: '#/components/parameters/Limit'
+        - $ref: '#/components/parameters/Cursor'
+      responses:
+        '200':
+          description: Page of notifications.
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: '#/components/schemas/Page'
+                  - properties:
+                      items: { type: array, items: { $ref: '#/components/schemas/Notification' } }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+  /v1/me/notifications/unread-count:
+    get:
+      tags: [Notifications]
+      operationId: getUnreadCount
+      summary: Unread count, excluding muted types (FR-NTF-05)
+      responses:
+        '200':
+          description: Count.
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [count]
+                properties:
+                  count: { type: integer }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+  /v1/notifications/{notificationId}/read:
+    parameters:
+      - $ref: '#/components/parameters/NotificationId'
+    post:
+      tags: [Notifications]
+      operationId: markNotificationRead
+      summary: Mark one as read (FR-NTF-05)
+      responses:
+        '204': { description: Marked read. }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '404': { $ref: '#/components/responses/NotFound' }
+  /v1/me/notifications/read-all:
+    post:
+      tags: [Notifications]
+      operationId: markAllNotificationsRead
+      summary: Mark all as read (FR-NTF-05)
+      responses:
+        '204': { description: All marked read. }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+  /v1/me/notification-settings:
+    get:
+      tags: [Notifications]
+      operationId: getNotificationSettings
+      summary: Muted notification types (FR-NTF-06)
+      responses:
+        '200': { $ref: '#/components/responses/NotificationSettingsOk' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+    put:
+      tags: [Notifications]
+      operationId: setNotificationSettings
+      summary: Set muted types; only mutable types allowed (FR-NTF-06)
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/NotificationSettings' }
+      responses:
+        '200': { $ref: '#/components/responses/NotificationSettingsOk' }
+        '400': { $ref: '#/components/responses/ValidationError' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+  # ---------- Views (API-17) ----------
+  /v1/workspaces/{wsId}/dashboard:
+    parameters:
+      - $ref: '#/components/parameters/WsId'
+    get:
+      tags: [Views]
+      operationId: getTeamDashboard
+      summary: Team dashboard for all members (FR-VW-01)
+      responses:
+        '200':
+          description: Dashboard.
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Dashboard' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '404': { $ref: '#/components/responses/NotFound' }
+  /v1/workspaces/{wsId}/workload:
+    parameters:
+      - $ref: '#/components/parameters/WsId'
+    get:
+      tags: [Views]
+      operationId: getWorkload
+      summary: Per-member workload; Owner only (FR-VW-02)
+      responses:
+        '200':
+          description: Workload rows, most open tasks first.
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [items]
+                properties:
+                  items:
+                    type: array
+                    items:
+                      type: object
+                      required: [open, overdue, blocked]
+                      properties:
+                        member: { $ref: '#/components/schemas/UserRef', description: Absent for the Unassigned row. }
+                        unassigned: { type: boolean }
+                        open: { type: integer }
+                        overdue: { type: integer }
+                        blocked: { type: integer }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '404': { $ref: '#/components/responses/NotFound' }
+  /v1/me/dashboard:
+    get:
+      tags: [Views]
+      operationId: getPersonalDashboard
+      summary: Totals for my assigned tasks across all my workspaces (FR-VW-03)
+      parameters:
+        - { name: workspaceId, in: query, schema: { type: string, format: uuid } }
+      responses:
+        '200':
+          description: Dashboard.
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Dashboard' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+  /v1/me/tasks:
+    get:
+      tags: [Views]
+      operationId: getMyWork
+      summary: My work, grouped Overdue / Due today / Upcoming / No due date (FR-VW-04)
+      parameters:
+        - { name: includeWatched, in: query, schema: { type: boolean, default: false } }
+        - { name: group, in: query, schema: { type: string, enum: [overdue, due_today, upcoming, no_due] }, description: "Without it, the first page of every group is returned." }
+        - { name: workspaceId, in: query, schema: { type: string, format: uuid } }
+        - $ref: '#/components/parameters/FStatus'
+        - $ref: '#/components/parameters/FPriority'
+        - $ref: '#/components/parameters/FDueFrom'
+        - $ref: '#/components/parameters/FDueTo'
+        - $ref: '#/components/parameters/Q'
+        - $ref: '#/components/parameters/Limit'
+        - $ref: '#/components/parameters/Cursor'
+      responses:
+        '200':
+          description: Groups of tasks; each task includes its workspace.
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [groups]
+                properties:
+                  groups:
+                    type: array
+                    items:
+                      type: object
+                      required: [group, total, items]
+                      properties:
+                        group: { type: string, enum: [overdue, due_today, upcoming, no_due] }
+                        total: { type: integer }
+                        items:
+                          type: array
+                          items:
+                            allOf:
+                              - $ref: '#/components/schemas/Task'
+                              - type: object
+                                properties:
+                                  workspace:
+                                    type: object
+                                    properties:
+                                      id: { type: string, format: uuid }
+                                      name: { type: string }
+                        nextCursor: { type: string }
+        '400': { $ref: '#/components/responses/ValidationError' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+  # ---------- Operations (ARC-14; not routed by ingress) ----------
+  /healthz:
+    get:
+      tags: [Operations]
+      operationId: healthz
+      summary: Liveness probe
+      security: []
+      responses: { '200': { description: Alive. } }
+  /readyz:
+    get:
+      tags: [Operations]
+      operationId: readyz
+      summary: Readiness probe
+      security: []
+      responses: { '200': { description: Ready. }, '503': { description: Not ready. } }
+  /metrics:
+    get:
+      tags: [Operations]
+      operationId: metrics
+      summary: Prometheus metrics
+      security: []
+      responses: { '200': { description: Prometheus metrics., content: { text/plain: { schema: { type: string } } } } }
+components:
+  securitySchemes:
+    bearerAuth:
+      type: http
+      scheme: bearer
+      description: Opaque session token issued by the Auth service (ARC-2).
+    serviceSecret:
+      type: apiKey
+      in: header
+      name: X-Service-Secret
+      description: Shared secret for internal cluster-only calls (ARC-4).
+  parameters:
+    FStatus: { name: status, in: query, style: form, explode: true, schema: { type: array, items: { $ref: '#/components/schemas/TaskStatus' } } }
+    FPriority: { name: priority, in: query, style: form, explode: true, schema: { type: array, items: { $ref: '#/components/schemas/Priority' } } }
+    FAssignee: { name: assignee, in: query, description: "userId, me or unassigned (not in personal workspaces)", schema: { type: string } }
+    FCreator: { name: creator, in: query, description: Not in personal workspaces., schema: { type: string, format: uuid } }
+    FDueFrom: { name: dueFrom, in: query, schema: { type: string, format: date } }
+    FDueTo: { name: dueTo, in: query, schema: { type: string, format: date } }
+    FOverdue: { name: overdue, in: query, schema: { type: boolean } }
+    FWatched: { name: watched, in: query, description: Not in personal workspaces., schema: { type: boolean } }
+    Q: { name: q, in: query, description: Search title and description; case-insensitive substring; min 2 characters., schema: { type: string, minLength: 2 } }
+    WsId: { name: wsId, in: path, required: true, schema: { type: string, format: uuid } }
+    UserId: { name: userId, in: path, required: true, schema: { type: string, format: uuid } }
+    InviteId: { name: inviteId, in: path, required: true, schema: { type: string, format: uuid } }
+    TaskId: { name: taskId, in: path, required: true, schema: { type: string, format: uuid } }
+    ReqId: { name: reqId, in: path, required: true, schema: { type: string, format: uuid } }
+    CommentId: { name: commentId, in: path, required: true, schema: { type: string, format: uuid } }
+    LinkId: { name: linkId, in: path, required: true, schema: { type: string, format: uuid } }
+    ItemId: { name: itemId, in: path, required: true, schema: { type: string, format: uuid } }
+    ReminderId: { name: reminderId, in: path, required: true, schema: { type: string, format: uuid } }
+    NotificationId: { name: notificationId, in: path, required: true, schema: { type: string, format: uuid } }
+    Limit: { name: limit, in: query, schema: { type: integer, minimum: 1, maximum: 100, default: 20 } }
+    Cursor: { name: cursor, in: query, schema: { type: string } }
+    IfMatch: { name: If-Match, in: header, required: true, schema: { type: string } }
+    IdempotencyKey: { name: Idempotency-Key, in: header, required: false, schema: { type: string, maxLength: 100 } }
+  headers:
+    ETag:
+      schema: { type: string }
+  schemas:
+    TaskSummaryList:
+      type: object
+      required: [total, items]
+      properties:
+        total: { type: integer }
+        items:
+          type: array
+          maxItems: 10
+          items:
+            type: object
+            properties:
+              id: { type: string, format: uuid }
+              title: { type: string }
+              assignee: { $ref: '#/components/schemas/UserRef' }
+              blockedReason: { type: string }
+              due: { $ref: '#/components/schemas/Due' }
+              priority: { $ref: '#/components/schemas/Priority' }
+    Dashboard:
+      type: object
+      required: [byStatus, overdue, blocked, urgent, completedLast7Days]
+      properties:
+        byStatus:
+          type: object
+          properties:
+            todo: { type: integer }
+            in_progress: { type: integer }
+            blocked: { type: integer }
+            done: { type: integer }
+        unassignedCount: { type: integer, description: Team dashboard only. }
+        completedLast7Days: { type: integer }
+        overdue: { $ref: '#/components/schemas/TaskSummaryList' }
+        blocked: { $ref: '#/components/schemas/TaskSummaryList' }
+        urgent: { $ref: '#/components/schemas/TaskSummaryList' }
+    ReminderInput:
+      type: object
+      required: [offsetMinutes]
+      properties:
+        offsetMinutes: { type: integer, minimum: 0, maximum: 43200, description: Minutes before the due time; 0 = at due time; max 30 days. }
+    Reminder:
+      type: object
+      required: [id, taskId, offsetMinutes, remindAt, status]
+      properties:
+        id: { type: string, format: uuid }
+        taskId: { type: string, format: uuid }
+        offsetMinutes: { type: integer }
+        remindAt: { type: string, format: date-time, description: Computed from the due date. }
+        status: { type: string, enum: [scheduled, paused, sent, skipped, cancelled] }
+    NotificationType:
+      type: string
+      description: |
+        Mutable (NT-1): comment_on_watched_task, mentioned, member_self_unassigned, member_left, invite_answered.
+        Always on: assigned, unassigned, release_request_received, release_request_decided, invite_received,
+        ownership_offered, ownership_answered, removed_from_workspace, reminder.
+      enum:
+        - comment_on_watched_task
+        - mentioned
+        - member_self_unassigned
+        - member_left
+        - invite_answered
+        - assigned
+        - unassigned
+        - release_request_received
+        - release_request_decided
+        - invite_received
+        - ownership_offered
+        - ownership_answered
+        - removed_from_workspace
+        - reminder
+    Notification:
+      type: object
+      required: [id, type, at, read, available, summary]
+      properties:
+        id: { type: string, format: uuid }
+        type: { $ref: '#/components/schemas/NotificationType' }
+        at: { type: string, format: date-time }
+        read: { type: boolean }
+        actor: { $ref: '#/components/schemas/UserRef' }
+        workspace:
+          type: object
+          properties:
+            id: { type: string, format: uuid }
+            name: { type: string }
+        task:
+          type: object
+          description: Omitted when available is false (RE-7).
+          properties:
+            id: { type: string, format: uuid }
+            title: { type: string }
+        available: { type: boolean, description: False when the task is deleted or out of reach. }
+        summary: { type: string }
+    NotificationSettings:
+      type: object
+      required: [muted]
+      properties:
+        muted: { type: array, uniqueItems: true, items: { $ref: '#/components/schemas/NotificationType' } }
+    EventType:
+      type: string
+      enum:
+        - task.created
+        - task.updated
+        - task.status_changed
+        - task.deleted
+        - task.restored
+        - task.purged
+        - assignment.changed
+        - release_request.created
+        - release_request.withdrawn
+        - release_request.approved
+        - release_request.declined
+        - release_request.cancelled
+        - comment.added
+        - comment.edited
+        - comment.deleted
+        - link.added
+        - link.removed
+        - checklist.item_added
+        - checklist.item_edited
+        - checklist.item_removed
+        - checklist.item_checked
+        - checklist.item_unchecked
+        - member.joined
+        - member.left
+        - member.removed
+        - invite.sent
+        - invite.accepted
+        - invite.declined
+        - invite.revoked
+        - invite.expired
+        - ownership.offered
+        - ownership.accepted
+        - ownership.declined
+        - ownership.withdrawn
+        - ownership.expired
+        - workspace.updated
+        - workspace.time_zone_changed
+    HistoryEntry:
+      type: object
+      required: [id, type, at]
+      properties:
+        id: { type: string, format: uuid }
+        type: { $ref: '#/components/schemas/EventType' }
+        actor:
+          description: Absent when the actor is the system.
+          allOf: [ { $ref: '#/components/schemas/UserRef' } ]
+        system: { type: boolean, description: True for system actions (e.g. auto-unassignment). }
+        at: { type: string, format: date-time }
+        taskId: { type: string, format: uuid }
+        changes:
+          type: array
+          description: Short fields only; the description records only that it changed.
+          items:
+            type: object
+            required: [field]
+            properties:
+              field: { type: string }
+              before: {}
+              after: {}
+        subject:
+          type: object
+          properties:
+            kind: { type: string, enum: [task, comment, link, checklistItem, request, member, invite, ownership] }
+            id: { type: string, format: uuid }
+            summary: { type: string }
+        previousText: { type: string, description: "Task history only, on comment.edited; erased if the comment is deleted (C-A5, C-DEL)." }
+    CommentBody: { type: string, minLength: 1, maxLength: 5000 }
+    Comment:
+      type: object
+      description: A deleted comment has deleted=true and no body (C-DEL).
+      required: [id, taskId, author, deleted, createdAt]
+      properties:
+        id: { type: string, format: uuid }
+        taskId: { type: string, format: uuid }
+        author: { $ref: '#/components/schemas/UserRef' }
+        body: { type: string }
+        mentions: { type: array, items: { $ref: '#/components/schemas/UserRef' } }
+        edited: { type: boolean }
+        deleted: { type: boolean }
+        createdAt: { type: string, format: date-time }
+        editedAt: { type: string, format: date-time }
+        deletedAt: { type: string, format: date-time }
+    Link:
+      type: object
+      required: [id, type, createdBy, createdAt]
+      properties:
+        id: { type: string, format: uuid }
+        type: { type: string, enum: [task, url] }
+        task:
+          type: object
+          description: For type=task; shown from both sides.
+          properties:
+            id: { type: string, format: uuid }
+            title: { type: string }
+            status: { $ref: '#/components/schemas/TaskStatus' }
+        url: { type: string }
+        title: { type: string }
+        createdBy: { $ref: '#/components/schemas/UserRef' }
+        createdAt: { type: string, format: date-time }
+    ChecklistItem:
+      type: object
+      required: [id, text, checked, position]
+      properties:
+        id: { type: string, format: uuid }
+        text: { type: string }
+        checked: { type: boolean }
+        position: { type: integer }
+    ReleaseRequest:
+      type: object
+      required: [id, taskId, requester, reason, status, createdAt]
+      properties:
+        id: { type: string, format: uuid }
+        taskId: { type: string, format: uuid }
+        requester: { $ref: '#/components/schemas/UserRef' }
+        reason: { type: string }
+        status: { type: string, enum: [pending, approved, declined, withdrawn, cancelled] }
+        decidedBy: { $ref: '#/components/schemas/UserRef' }
+        createdAt: { type: string, format: date-time }
+        decidedAt: { type: string, format: date-time }
+    TaskTitle: { type: string, minLength: 1, maxLength: 200 }
+    TaskDescription: { type: string, maxLength: 10000 }
+    Priority: { type: string, enum: [none, low, medium, high, urgent], default: none }
+    TaskStatus: { type: string, enum: [todo, in_progress, blocked, done] }
+    Due:
+      type: object
+      description: Evaluated in the workspace time zone; date-only means end of day (FR-TSK-05, AP-4).
+      required: [date]
+      properties:
+        date: { type: string, format: date }
+        time: { type: string, pattern: '^([01][0-9]|2[0-3]):[0-5][0-9]$', description: Optional local time HH:MM. }
+    Task:
+      type: object
+      required: [id, workspaceId, title, status, priority, overdue, creator, checklistProgress, createdAt, updatedAt]
+      properties:
+        id: { type: string, format: uuid }
+        workspaceId: { type: string, format: uuid, readOnly: true, description: Tasks cannot move between workspaces (TK-3). }
+        title: { type: string }
+        description: { type: string }
+        status: { $ref: '#/components/schemas/TaskStatus' }
+        priority: { $ref: '#/components/schemas/Priority' }
+        due: { $ref: '#/components/schemas/Due' }
+        overdue: { type: boolean, description: Due date passed and status not Done (OD-1). }
+        blockedReason: { type: string }
+        creator: { $ref: '#/components/schemas/UserRef' }
+        assignee: { $ref: '#/components/schemas/UserRef' }
+        assignmentType: { type: string, enum: [self, owner], description: Present when assigned. owner = locked (use a release request). }
+        checklistProgress:
+          type: object
+          required: [done, total]
+          properties:
+            done: { type: integer }
+            total: { type: integer }
+        createdAt: { type: string, format: date-time }
+        updatedAt: { type: string, format: date-time }
+        deletedAt: { type: string, format: date-time }
+        deletedBy: { $ref: '#/components/schemas/UserRef' }
+        purgeAt: { type: string, format: date-time, description: Present for deleted tasks; 30 days after deletion. }
+    TimeZone:
+      type: string
+      description: IANA time zone name. Defaults to the Owner's (TZ-1).
+    WorkspaceName: { type: string, minLength: 1, maxLength: 100 }
+    Role: { type: string, enum: [owner, member] }
+    UserRef:
+      type: object
+      description: A person as shown in this service; former members and deleted accounts are labelled (FM-1, NF-D).
+      required: [id, displayName, username, status]
+      properties:
+        id: { type: string, format: uuid }
+        displayName: { type: string }
+        username: { type: string }
+        status: { type: string, enum: [active, former_member, deleted] }
+    Workspace:
+      type: object
+      required: [id, name, kind, timeZone, myRole]
+      properties:
+        id: { type: string, format: uuid }
+        name: { type: string }
+        kind: { type: string, enum: [personal, team] }
+        timeZone: { $ref: '#/components/schemas/TimeZone' }
+        myRole: { $ref: '#/components/schemas/Role' }
+        deletedAt: { type: string, format: date-time, description: Present only for a deleted workspace (shown to its Owner). }
+        createdAt: { type: string, format: date-time }
+    Member:
+      type: object
+      required: [user, role, joinedAt]
+      properties:
+        user: { $ref: '#/components/schemas/UserRef' }
+        role: { $ref: '#/components/schemas/Role' }
+        joinedAt: { type: string, format: date-time }
+    Invite:
+      type: object
+      required: [id, workspace, invitee, invitedBy, status, expiresAt]
+      properties:
+        id: { type: string, format: uuid }
+        workspace:
+          type: object
+          required: [id, name]
+          properties:
+            id: { type: string, format: uuid }
+            name: { type: string }
+        invitee: { $ref: '#/components/schemas/UserRef' }
+        invitedBy: { $ref: '#/components/schemas/UserRef' }
+        status: { type: string, enum: [pending, accepted, declined, revoked, expired] }
+        expiresAt: { type: string, format: date-time }
+    OwnershipTransfer:
+      type: object
+      required: [workspaceId, from, to, expiresAt]
+      properties:
+        workspaceId: { type: string, format: uuid }
+        from: { $ref: '#/components/schemas/UserRef' }
+        to: { $ref: '#/components/schemas/UserRef' }
+        expiresAt: { type: string, format: date-time }
+    Page:
+      type: object
+      required: [items]
+      properties:
+        items: { type: array, items: {} }
+        nextCursor: { type: string, description: Absent on the last page. }
+    Problem:
+      type: object
+      description: RFC 9457 problem details, extended (API-2).
+      required: [type, title, status, code]
+      properties:
+        type: { type: string }
+        title: { type: string }
+        status: { type: integer }
+        detail: { type: string }
+        code: { type: string }
+        errors:
+          type: array
+          items:
+            type: object
+            required: [field, code, message]
+            properties:
+              field: { type: string }
+              code: { type: string }
+              message: { type: string }
+  responses:
+    ReminderOk:
+      description: Reminder.
+      content:
+        application/json:
+          schema: { $ref: '#/components/schemas/Reminder' }
+    NotificationSettingsOk:
+      description: Settings.
+      content:
+        application/json:
+          schema: { $ref: '#/components/schemas/NotificationSettings' }
+    HistoryPage:
+      description: Page of history entries.
+      content:
+        application/json:
+          schema:
+            allOf:
+              - $ref: '#/components/schemas/Page'
+              - properties:
+                  items: { type: array, items: { $ref: '#/components/schemas/HistoryEntry' } }
+    CommentOk:
+      description: Comment.
+      headers:
+        ETag: { $ref: '#/components/headers/ETag' }
+      content:
+        application/json:
+          schema: { $ref: '#/components/schemas/Comment' }
+    ChecklistOk:
+      description: Checklist in order.
+      content:
+        application/json:
+          schema:
+            type: object
+            required: [items]
+            properties:
+              items: { type: array, maxItems: 50, items: { $ref: '#/components/schemas/ChecklistItem' } }
+    ReleaseRequestOk:
+      description: Release request.
+      content:
+        application/json:
+          schema: { $ref: '#/components/schemas/ReleaseRequest' }
+    ReleaseRequestPage:
+      description: Page of release requests.
+      content:
+        application/json:
+          schema:
+            allOf:
+              - $ref: '#/components/schemas/Page'
+              - properties:
+                  items: { type: array, items: { $ref: '#/components/schemas/ReleaseRequest' } }
+    TaskOk:
+      description: Task.
+      headers:
+        ETag: { $ref: '#/components/headers/ETag' }
+      content:
+        application/json:
+          schema: { $ref: '#/components/schemas/Task' }
+    TaskPage:
+      description: Page of tasks.
+      content:
+        application/json:
+          schema:
+            allOf:
+              - $ref: '#/components/schemas/Page'
+              - properties:
+                  items: { type: array, items: { $ref: '#/components/schemas/Task' } }
+    WorkspaceOk:
+      description: Workspace.
+      headers:
+        ETag: { $ref: '#/components/headers/ETag' }
+      content:
+        application/json:
+          schema: { $ref: '#/components/schemas/Workspace' }
+    InviteOk:
+      description: Invite.
+      content:
+        application/json:
+          schema: { $ref: '#/components/schemas/Invite' }
+    InvitePage:
+      description: Page of invites.
+      content:
+        application/json:
+          schema:
+            allOf:
+              - $ref: '#/components/schemas/Page'
+              - properties:
+                  items: { type: array, items: { $ref: '#/components/schemas/Invite' } }
+    TransferOk:
+      description: Pending ownership transfer.
+      content:
+        application/json:
+          schema: { $ref: '#/components/schemas/OwnershipTransfer' }
+    ValidationError: { description: Validation failed., content: { application/problem+json: { schema: { $ref: '#/components/schemas/Problem' } } } }
+    Unauthorized: { description: "Missing, invalid or expired session (or service secret).", content: { application/problem+json: { schema: { $ref: '#/components/schemas/Problem' } } } }
+    Forbidden: { description: "Member, but not allowed (e.g. Owner-only).", content: { application/problem+json: { schema: { $ref: '#/components/schemas/Problem' } } } }
+    NotFound: { description: "Does not exist, or caller is not a member (FR-API-01).", content: { application/problem+json: { schema: { $ref: '#/components/schemas/Problem' } } } }
+    Conflict: { description: Business rule violated; see `code`., content: { application/problem+json: { schema: { $ref: '#/components/schemas/Problem' } } } }
+    PreconditionFailed: { description: Outdated If-Match version., content: { application/problem+json: { schema: { $ref: '#/components/schemas/Problem' } } } }
+    PreconditionRequired: { description: If-Match header missing., content: { application/problem+json: { schema: { $ref: '#/components/schemas/Problem' } } } }
+    RateLimited:
+      description: Too many requests.
+      headers:
+        Retry-After: { schema: { type: integer } }
+      content: { application/problem+json: { schema: { $ref: '#/components/schemas/Problem' } } }

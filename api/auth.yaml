@@ -1,0 +1,344 @@
+openapi: 3.1.0
+info:
+  title: TODO Management - Auth Service
+  version: "1.0.0"
+  description: Accounts, sessions, recovery codes and profiles (ARC-1). Conventions in docs/04-api-design/api-conventions.md (API-2).
+servers:
+  - url: /
+tags:
+  - name: Accounts
+  - name: Operations
+security:
+  - bearerAuth: []
+paths:
+  /v1/auth/signup:
+    post:
+      tags: [Accounts]
+      operationId: signUp
+      summary: Sign up (FR-ACC-01)
+      security: []
+      parameters:
+        - $ref: '#/components/parameters/IdempotencyKey'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [username, displayName, password]
+              properties:
+                username: { type: string, minLength: 3, maxLength: 30, pattern: '^[A-Za-z0-9_-]+$' }
+                displayName: { type: string, minLength: 1, maxLength: 50 }
+                password: { $ref: '#/components/schemas/Password' }
+                timeZone: { $ref: '#/components/schemas/TimeZone' }
+      responses:
+        '201':
+          description: Account created. Recovery codes are shown only in this response.
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: '#/components/schemas/Session'
+                  - type: object
+                    required: [recoveryCodes]
+                    properties:
+                      recoveryCodes: { $ref: '#/components/schemas/RecoveryCodes' }
+        '400': { $ref: '#/components/responses/ValidationError' }
+        '409': { $ref: '#/components/responses/Conflict' }
+        '429': { $ref: '#/components/responses/RateLimited' }
+  /v1/auth/login:
+    post:
+      tags: [Accounts]
+      operationId: logIn
+      summary: Log in (FR-ACC-02)
+      security: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [username, password]
+              properties:
+                username: { type: string, description: Letter case is ignored (ACS-7). }
+                password: { type: string }
+      responses:
+        '200':
+          description: Logged in.
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Session' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '429': { $ref: '#/components/responses/RateLimited' }
+  /v1/auth/logout:
+    post:
+      tags: [Accounts]
+      operationId: logOut
+      summary: End the current session (FR-ACC-03)
+      responses:
+        '204': { description: Session ended. }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+  /v1/auth/logout-all:
+    post:
+      tags: [Accounts]
+      operationId: logOutAll
+      summary: End all of the user's sessions (FR-ACC-03)
+      responses:
+        '204': { description: All sessions ended. }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+  /v1/auth/password:
+    post:
+      tags: [Accounts]
+      operationId: changePassword
+      summary: Change password; ends all other sessions (FR-ACC-04)
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [currentPassword, newPassword]
+              properties:
+                currentPassword: { type: string }
+                newPassword: { $ref: '#/components/schemas/Password' }
+      responses:
+        '204': { description: Password changed. }
+        '400': { $ref: '#/components/responses/ValidationError' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+  /v1/auth/password-reset:
+    post:
+      tags: [Accounts]
+      operationId: resetPassword
+      summary: Reset a forgotten password with a recovery code; ends all sessions (FR-ACC-05)
+      security: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [username, recoveryCode, newPassword]
+              properties:
+                username: { type: string }
+                recoveryCode: { type: string }
+                newPassword: { $ref: '#/components/schemas/Password' }
+      responses:
+        '204': { description: Password reset. }
+        '400':
+          description: Any failure returns code `reset_failed`, without saying which part was wrong.
+          content:
+            application/problem+json:
+              schema: { $ref: '#/components/schemas/Problem' }
+        '429': { $ref: '#/components/responses/RateLimited' }
+  /v1/auth/recovery-codes:
+    post:
+      tags: [Accounts]
+      operationId: regenerateRecoveryCodes
+      summary: Regenerate recovery codes; the old set stops working (FR-ACC-06)
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [password]
+              properties:
+                password: { type: string }
+      responses:
+        '200':
+          description: New codes, shown only in this response.
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [recoveryCodes]
+                properties:
+                  recoveryCodes: { $ref: '#/components/schemas/RecoveryCodes' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+  /v1/auth/me:
+    get:
+      tags: [Accounts]
+      operationId: getProfile
+      summary: View my profile (FR-ACC-07)
+      responses:
+        '200':
+          description: Profile.
+          headers:
+            ETag: { $ref: '#/components/headers/ETag' }
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/User' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+    patch:
+      tags: [Accounts]
+      operationId: updateProfile
+      summary: Update display name and/or time zone; username cannot change (FR-ACC-07)
+      parameters:
+        - $ref: '#/components/parameters/IfMatch'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              minProperties: 1
+              additionalProperties: false
+              properties:
+                displayName: { type: string, minLength: 1, maxLength: 50 }
+                timeZone: { $ref: '#/components/schemas/TimeZone' }
+      responses:
+        '200':
+          description: Updated profile.
+          headers:
+            ETag: { $ref: '#/components/headers/ETag' }
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/User' }
+        '400': { $ref: '#/components/responses/ValidationError' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '412': { $ref: '#/components/responses/PreconditionFailed' }
+        '428': { $ref: '#/components/responses/PreconditionRequired' }
+    delete:
+      tags: [Accounts]
+      operationId: deleteAccount
+      summary: Delete my account, immediately and permanently (FR-ACC-08)
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [password]
+              properties:
+                password: { type: string }
+      responses:
+        '204': { description: Account deleted. }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '409':
+          description: Code `owns_team_workspace`; transfer or delete the team workspaces first.
+          content:
+            application/problem+json:
+              schema: { $ref: '#/components/schemas/Problem' }
+  /healthz:
+    get:
+      tags: [Operations]
+      operationId: healthz
+      summary: Liveness probe
+      security: []
+      responses: { '200': { description: Alive. } }
+  /readyz:
+    get:
+      tags: [Operations]
+      operationId: readyz
+      summary: Readiness probe
+      security: []
+      responses: { '200': { description: Ready. }, '503': { description: Not ready. } }
+  /metrics:
+    get:
+      tags: [Operations]
+      operationId: metrics
+      summary: Prometheus metrics
+      security: []
+      responses: { '200': { description: Prometheus metrics., content: { text/plain: { schema: { type: string } } } } }
+components:
+  securitySchemes:
+    bearerAuth:
+      type: http
+      scheme: bearer
+      description: Opaque session token (ARC-2). Not a JWT.
+  parameters:
+    IfMatch:
+      name: If-Match
+      in: header
+      required: true
+      schema: { type: string }
+    IdempotencyKey:
+      name: Idempotency-Key
+      in: header
+      required: false
+      schema: { type: string, maxLength: 100 }
+  headers:
+    ETag:
+      schema: { type: string }
+  schemas:
+    Password:
+      type: string
+      minLength: 8
+      maxLength: 128
+      description: Leading and trailing spaces are kept (ACS-1).
+    TimeZone:
+      type: string
+      description: IANA time zone name, e.g. Asia/Kolkata. Defaults to UTC.
+      example: Asia/Kolkata
+    RecoveryCodes:
+      type: array
+      minItems: 10
+      maxItems: 10
+      items: { type: string }
+    User:
+      type: object
+      required: [id, username, displayName, timeZone]
+      properties:
+        id: { type: string, format: uuid }
+        username: { type: string }
+        displayName: { type: string }
+        timeZone: { $ref: '#/components/schemas/TimeZone' }
+    Session:
+      type: object
+      required: [token, expiresAt, user]
+      properties:
+        token: { type: string, description: Opaque session token. }
+        expiresAt: { type: string, format: date-time, description: "Extends with each use (30 days of inactivity, ACS-2)." }
+        user: { $ref: '#/components/schemas/User' }
+    Problem:
+      type: object
+      description: RFC 9457 problem details, extended (API-2).
+      required: [type, title, status, code]
+      properties:
+        type: { type: string }
+        title: { type: string }
+        status: { type: integer }
+        detail: { type: string }
+        code: { type: string }
+        errors:
+          type: array
+          items:
+            type: object
+            required: [field, code, message]
+            properties:
+              field: { type: string }
+              code: { type: string }
+              message: { type: string }
+  responses:
+    ValidationError:
+      description: Validation failed.
+      content:
+        application/problem+json:
+          schema: { $ref: '#/components/schemas/Problem' }
+    Unauthorized:
+      description: Not logged in, or code `invalid_credentials`.
+      content:
+        application/problem+json:
+          schema: { $ref: '#/components/schemas/Problem' }
+    Conflict:
+      description: Business rule violated (e.g. `username_taken`).
+      content:
+        application/problem+json:
+          schema: { $ref: '#/components/schemas/Problem' }
+    PreconditionFailed:
+      description: Outdated If-Match version.
+      content:
+        application/problem+json:
+          schema: { $ref: '#/components/schemas/Problem' }
+    PreconditionRequired:
+      description: If-Match header missing.
+      content:
+        application/problem+json:
+          schema: { $ref: '#/components/schemas/Problem' }
+    RateLimited:
+      description: Too many requests.
+      headers:
+        Retry-After: { schema: { type: integer } }
+      content:
+        application/problem+json:
+          schema: { $ref: '#/components/schemas/Problem' }

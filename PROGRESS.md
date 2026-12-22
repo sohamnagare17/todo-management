@@ -1,7 +1,7 @@
 # Progress
 
 ## Current phase
-**Phase 4: Architecture is complete** (2026-12-22): ARC-1 to ARC-14 approved; commit pending. Next: Phase 5, API design (PH-1).
+**Phase 5: API design is complete** (2026-12-22); commit pending. Phase 6 (Database design) next.
 
 Phase 3 steps: (1) settle open questions; (2) functional requirements per feature area (FR-xxx, each approved by the user); (3) non-functional requirements; (4) user stories with acceptance criteria (US-xxx); (5) consistency check, document updates, commit after approval.
 
@@ -53,10 +53,11 @@ Phase 3 steps: (1) settle open questions; (2) functional requirements per featur
 | 2026-12-22 | Q7: k3d for local and CI clusters (ARC-11); routing, Swagger UI, Kustomize, config and secrets (ARC-12 delegated); ADR-007. Q20 resolved. |
 | 2026-12-22 | Q8: GitHub Actions with a temporary k3d cluster (ARC-13); pipeline stages and observability (ARC-14 delegated); ADR-008. Architecture overview written. All architecture questions answered. |
 | 2026-12-22 | User approved the Phase 4 architecture, including all delegated details (ARC-4, 6, 8, 10, 12, 14). **Phase 4 complete.** |
+| 2026-12-22 | Phase 4 committed and pushed (aa11c26). Phase 5 (API design) started. |
+| 2026-12-22 | Phase 5 complete: conventions, Auth and TODO OpenAPI specs (84 operations, lint-valid), cross-service contracts, API traceability. API-1 to API-20 approved. |
 
 ## Pending activities
-1. Phase 4: commit and push (needs approval).
-2. Phase 5: API design (OpenAPI specification), after the user gives the go-ahead.
+1. Phase 6: Database design (not started; awaiting the user's go-ahead).
 
 ## Unresolved questions
 Found while documenting the approved scope. None of them change an approved decision; each needs a user decision, normally during Phase 3.
@@ -75,4 +76,4 @@ New questions are added here.
 Approved as GIT-1, with Conventional Commits (TRN-8) and the multi-agent workflow (TRN-9). Every Git step (commit, push, repository changes, merges) needs the user's explicit approval. Every commit is checked for secrets and personal data first. Repository: public `todo-management` (GIT-2, TRN-1).
 
 ## Next recommended action
-Commit Phase 4 (with approval); then start Phase 5 (API design) when the user gives the go-ahead.
+Phase 5 complete (API-1 to API-20), commit pending. Next: Phase 6, Database design (on the user's go-ahead).
