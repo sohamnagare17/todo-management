@@ -1,0 +1,19 @@
+# Base manifests for the local deployment (ARC-11, ARC-12, ADR-007).
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+namespace: todo
+resources:
+  - namespace.yaml
+  - valkey.yaml
+  - auth.yaml
+  - todo.yaml
+  - swagger-ui.yaml
+  - ingress.yaml
+# Non-secret settings (ARC-12). Secrets (VALKEY_PASSWORD, SERVICE_SECRET) come
+# from the uncommitted .env as Secret "todo-secrets", created by deploy/scripts/up.sh (NFR-SEC-05).
+configMapGenerator:
+  - name: todo-config
+    literals:
+      - LOG_LEVEL=info
+      - SHUTDOWN_TIMEOUT=15s
+      - VALKEY_ADDR=valkey:6379

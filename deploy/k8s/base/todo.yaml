@@ -1,0 +1,67 @@
+# TODO Service: one replica owning its SQLite file on a persistent volume (ARC-7).
+# Recreate, so the old pod releases the file before the new one starts.
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: todo-data
+  labels: {app.kubernetes.io/name: todo}
+spec:
+  accessModes: [ReadWriteOnce]
+  resources: {requests: {storage: 1Gi}}
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: todo
+  labels: {app.kubernetes.io/name: todo}
+spec:
+  replicas: 1
+  strategy: {type: Recreate}
+  selector: {matchLabels: {app.kubernetes.io/name: todo}}
+  template:
+    metadata:
+      labels: {app.kubernetes.io/name: todo}
+    spec:
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 65532
+        runAsGroup: 65532
+        fsGroup: 65532
+        seccompProfile: {type: RuntimeDefault}
+      containers:
+        - name: todo
+          image: todo-management/todo:dev
+          imagePullPolicy: Never
+          envFrom:
+            - configMapRef: {name: todo-config}
+          env:
+            - name: PORT
+              value: "8080"
+            - name: DB_PATH
+              value: /data/todo.db
+            - name: VALKEY_PASSWORD
+              valueFrom: {secretKeyRef: {name: todo-secrets, key: VALKEY_PASSWORD}}
+            - name: SERVICE_SECRET
+              valueFrom: {secretKeyRef: {name: todo-secrets, key: SERVICE_SECRET}}
+          ports: [{name: http, containerPort: 8080}]
+          readinessProbe: {httpGet: {path: /readyz, port: http}, periodSeconds: 5}
+          livenessProbe: {httpGet: {path: /healthz, port: http}, periodSeconds: 10, initialDelaySeconds: 5}
+          resources:
+            requests: {cpu: 50m, memory: 64Mi}
+            limits: {cpu: "1", memory: 256Mi}
+          securityContext:
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
+            capabilities: {drop: [ALL]}
+          volumeMounts: [{name: data, mountPath: /data}]
+      volumes:
+        - name: data
+          persistentVolumeClaim: {claimName: todo-data}
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: todo
+spec:
+  selector: {app.kubernetes.io/name: todo}
+  ports: [{name: http, port: 80, targetPort: http}]

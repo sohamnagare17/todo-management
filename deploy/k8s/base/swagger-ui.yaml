@@ -1,0 +1,39 @@
+# Swagger UI as a static container under /docs (TRN-6, ARC-12).
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: swagger-ui
+  labels: {app.kubernetes.io/name: swagger-ui}
+spec:
+  replicas: 1
+  selector: {matchLabels: {app.kubernetes.io/name: swagger-ui}}
+  template:
+    metadata:
+      labels: {app.kubernetes.io/name: swagger-ui}
+    spec:
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 101
+        runAsGroup: 101
+        seccompProfile: {type: RuntimeDefault}
+      containers:
+        - name: swagger-ui
+          image: todo-management/swagger-ui:dev
+          imagePullPolicy: Never
+          ports: [{name: http, containerPort: 8080}]
+          readinessProbe: {httpGet: {path: /docs/, port: http}, periodSeconds: 5}
+          livenessProbe: {httpGet: {path: /docs/, port: http}, periodSeconds: 10, initialDelaySeconds: 5}
+          resources:
+            requests: {cpu: 10m, memory: 32Mi}
+            limits: {cpu: 200m, memory: 128Mi}
+          securityContext:
+            allowPrivilegeEscalation: false
+            capabilities: {drop: [ALL]}
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: swagger-ui
+spec:
+  selector: {app.kubernetes.io/name: swagger-ui}
+  ports: [{name: http, port: 80, targetPort: http}]

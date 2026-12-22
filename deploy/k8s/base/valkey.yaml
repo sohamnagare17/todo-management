@@ -1,0 +1,58 @@
+# Valkey (ARC-8): one replica, append-only file on a persistent volume, password from the Secret.
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: valkey-data
+  labels: {app.kubernetes.io/name: valkey}
+spec:
+  accessModes: [ReadWriteOnce]
+  resources: {requests: {storage: 1Gi}}
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: valkey
+  labels: {app.kubernetes.io/name: valkey}
+spec:
+  replicas: 1
+  strategy: {type: Recreate}
+  selector: {matchLabels: {app.kubernetes.io/name: valkey}}
+  template:
+    metadata:
+      labels: {app.kubernetes.io/name: valkey}
+    spec:
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 999
+        runAsGroup: 999
+        fsGroup: 999
+        seccompProfile: {type: RuntimeDefault}
+      containers:
+        - name: valkey
+          image: valkey/valkey:8.1-alpine
+          args: ["valkey-server", "--requirepass", "$(VALKEY_PASSWORD)", "--appendonly", "yes", "--dir", "/data"]
+          env:
+            - name: VALKEY_PASSWORD
+              valueFrom: {secretKeyRef: {name: todo-secrets, key: VALKEY_PASSWORD}}
+          ports: [{name: valkey, containerPort: 6379}]
+          readinessProbe: {tcpSocket: {port: valkey}, periodSeconds: 5}
+          livenessProbe: {tcpSocket: {port: valkey}, periodSeconds: 10, initialDelaySeconds: 10}
+          resources:
+            requests: {cpu: 50m, memory: 64Mi}
+            limits: {cpu: 500m, memory: 256Mi}
+          securityContext:
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
+            capabilities: {drop: [ALL]}
+          volumeMounts: [{name: data, mountPath: /data}]
+      volumes:
+        - name: data
+          persistentVolumeClaim: {claimName: valkey-data}
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: valkey
+spec:
+  selector: {app.kubernetes.io/name: valkey}
+  ports: [{name: valkey, port: 6379, targetPort: valkey}]

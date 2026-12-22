@@ -38,3 +38,14 @@ make images  # build the Docker images (todo-management/*:dev; needs Docker)
 make fmt     # format code
 make secrets # gitleaks scan of git history (install: https://github.com/gitleaks/gitleaks)
 ```
+
+## Running locally
+Requires Docker Desktop, [k3d](https://k3d.io), kubectl and GNU make (on Windows: `winget install ezwinports.make`, then use Git Bash).
+
+```bash
+cp .env.example .env   # then replace the placeholder values
+make up                # cluster todo-local; API and docs on http://localhost:8080 (HOST_PORT=... to change)
+make reset             # back up to backups/, then empty the data (FORCE=1 skips the prompt)
+make restore           # put the latest backup back (BACKUP=<name> for another)
+make down              # delete the cluster and all its data
+```

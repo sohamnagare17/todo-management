@@ -1,0 +1,10 @@
+# Local overlay (k3d cluster "todo-local"). Debug logging for development.
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+resources:
+  - ../../base
+configMapGenerator:
+  - name: todo-config
+    behavior: merge
+    literals:
+      - LOG_LEVEL=debug
