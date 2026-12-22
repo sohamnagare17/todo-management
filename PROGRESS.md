@@ -1,7 +1,7 @@
 # Progress
 
 ## Current phase
-**Phase 5: API design is complete** (2026-12-22); commit pending. Phase 6 (Database design) next.
+**Phase 6: Database design is complete** (2026-12-22); commit pending. Phase 7 (Testing strategy) next.
 
 Phase 3 steps: (1) settle open questions; (2) functional requirements per feature area (FR-xxx, each approved by the user); (3) non-functional requirements; (4) user stories with acceptance criteria (US-xxx); (5) consistency check, document updates, commit after approval.
 
@@ -55,9 +55,11 @@ Phase 3 steps: (1) settle open questions; (2) functional requirements per featur
 | 2026-12-22 | User approved the Phase 4 architecture, including all delegated details (ARC-4, 6, 8, 10, 12, 14). **Phase 4 complete.** |
 | 2026-12-22 | Phase 4 committed and pushed (aa11c26). Phase 5 (API design) started. |
 | 2026-12-22 | Phase 5 complete: conventions, Auth and TODO OpenAPI specs (84 operations, lint-valid), cross-service contracts, API traceability. API-1 to API-20 approved. |
+| 2026-12-22 | Phase 5 committed and pushed (8427ed6). Phase 6 (Database design) started. |
+| 2026-12-22 | Phase 6 complete: approach decisions (sqlc + goose, storage rules, history table, FTS5 search), Auth schema, TODO schema in four areas, query-coverage map. DBD-1 to DBD-15 approved. |
 
 ## Pending activities
-1. Phase 6: Database design (not started; awaiting the user's go-ahead).
+1. Phase 7: Testing strategy (not started; awaiting the user's go-ahead).
 
 ## Unresolved questions
 Found while documenting the approved scope. None of them change an approved decision; each needs a user decision, normally during Phase 3.
@@ -76,4 +78,4 @@ New questions are added here.
 Approved as GIT-1, with Conventional Commits (TRN-8) and the multi-agent workflow (TRN-9). Every Git step (commit, push, repository changes, merges) needs the user's explicit approval. Every commit is checked for secrets and personal data first. Repository: public `todo-management` (GIT-2, TRN-1).
 
 ## Next recommended action
-Phase 5 complete (API-1 to API-20), commit pending. Next: Phase 6, Database design (on the user's go-ahead).
+Phase 6 complete (DBD-1 to DBD-15), commit pending. Next: Phase 7, Testing strategy (on the user's go-ahead).

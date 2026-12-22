@@ -25,7 +25,8 @@ An **API-only task management backend in Go** for **individuals and teams**. It 
 | 3.5 | Requirements Reconciliation (engineering & delivery) | ✅ Complete (2026-12-22): TRN-1 to TRN-11; full V1 kept (TRN-11) |
 | 4 | Architecture | ✅ Complete (2026-12-22): ARC-1 to ARC-14, 8 ADRs |
 | 5 | API design | ✅ Complete: API-1 to API-20; `api/auth.yaml`, `api/todo.yaml`, [docs/04-api-design/](docs/04-api-design/api-conventions.md) |
-| 6+ | Database design → Testing → Delivery plan, then implementation (PH-1) | ⏳ Not started |
+| 6 | Database design | ✅ Complete: DBD-1 to DBD-15; [docs/05-database-design/](docs/05-database-design/todo-schema.md) |
+| 7+ | Testing strategy → Delivery plan, then implementation (PH-1) | ⏳ Not started |
 
 ## Key constraints
 - Stack: **Go, go-kit, Valkey, SQLite** (TRN-2). Services: at least **Auth** and **TODO** (TRN-3). Product: **API only** (SC-1 / N1); Swagger UI is developer documentation (TRN-6).
@@ -37,7 +38,7 @@ An **API-only task management backend in Go** for **individuals and teams**. It 
 - No Git or GitHub actions without the user's explicit approval.
 
 ## Pending work
-- Phase 6: Database design (not started). See [PROGRESS.md](PROGRESS.md).
+- Phase 7: Testing strategy (not started). See [PROGRESS.md](PROGRESS.md).
 
 ## Exact next action
-**Phase 5 complete, commit pending.** Next: **Phase 6, Database design**, when the user says go.
+**Phase 6 complete, commit pending.** Next: **Phase 7, Testing strategy**, when the user says go.
