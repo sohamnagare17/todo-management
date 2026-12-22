@@ -32,6 +32,7 @@ RFC 9457 problem details (`application/problem+json`), extended with:
 | 412 | `If-Match` version is outdated (FR-API-04) |
 | 428 | `If-Match` required but missing |
 | 429 | Rate-limited; `Retry-After` header set (FR-API-07) |
+| 503 | Session store (Valkey) unavailable; `Retry-After` set; code `service_unavailable` (API-21) |
 
 ## Pagination
 - Cursor-based: `?limit=` (default 20, max 100) and `?cursor=` (AP-2).

@@ -2,7 +2,7 @@ openapi: 3.1.0
 info:
   title: TODO Management - Auth Service
   version: "1.0.0"
-  description: Accounts, sessions, recovery codes and profiles (ARC-1). Conventions in docs/04-api-design/api-conventions.md (API-2).
+  description: Accounts, sessions, recovery codes and profiles (ARC-1). Any authenticated operation may return 503 (ServiceUnavailable, API-21). Conventions in docs/04-api-design/api-conventions.md (API-2).
 servers:
   - url: /
 tags:
@@ -335,6 +335,11 @@ components:
       content:
         application/problem+json:
           schema: { $ref: '#/components/schemas/Problem' }
+    ServiceUnavailable:
+      description: Session store unavailable; retry later (API-21). Any authenticated operation may return it.
+      headers:
+        Retry-After: { schema: { type: integer } }
+      content: { application/problem+json: { schema: { $ref: '#/components/schemas/Problem' } } }
     RateLimited:
       description: Too many requests.
       headers:
