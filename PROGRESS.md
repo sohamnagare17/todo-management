@@ -1,7 +1,7 @@
 # Progress
 
 ## Current phase
-**Phase 8: Delivery plan is complete** (2026-12-22): DLV-1 to DLV-17; GitHub Milestones M0–M8, 18 labels and issues #1–#68 created. Phase 9 (Implementation) next.
+**Phase 9: Implementation is in progress** (started 2026-12-22). Phase 8 complete (0c816c8): issues #1–#68. Working on CI-0 (#1).
 
 Phase 3 steps: (1) settle open questions; (2) functional requirements per feature area (FR-xxx, each approved by the user); (3) non-functional requirements; (4) user stories with acceptance criteria (US-xxx); (5) consistency check, document updates, commit after approval.
 
@@ -62,9 +62,10 @@ Phase 3 steps: (1) settle open questions; (2) functional requirements per featur
 | 2026-12-22 | Phase 7 committed and pushed (a956eda). CI/CD plan approved (DLV-1 to DLV-7). Phase 8 (Delivery plan) started. |
 | 2026-12-22 | Delivery plan documented: CI/CD plan, milestones by feature area, 68 issues (all 73 FRs and 77 stories traced), Supervisor and Worker workflow (DLV-1 to DLV-17). |
 | 2026-12-22 | Delivery plan committed (db421c6). GitHub Milestones M0–M8, 18 labels and issues #1–#68 created; issue numbers added to the plan (I-6). Phase 8 complete. |
+| 2026-12-22 | Phase 8 links committed (0c816c8). Phase 9 started: CI-0 (#1) prepared (token tool, deny rules, App setup guide). |
 
 ## Pending activities
-1. Phase 9: Implementation, starting with M0 (CI-0, the agents' GitHub App, needs the user's approval).
+1. CI-0 (#1): user creates the agents' GitHub App (docs/07-delivery-plan/agent-github-app.md); then M0-01 (#15).
 
 ## Unresolved questions
 Found while documenting the approved scope. None of them change an approved decision; each needs a user decision, normally during Phase 3.
@@ -83,4 +84,4 @@ New questions are added here.
 Approved as GIT-1, with Conventional Commits (TRN-8) and the multi-agent workflow (TRN-9). Every Git step (commit, push, repository changes, merges) needs the user's explicit approval. Every commit is checked for secrets and personal data first. Repository: public `todo-management` (GIT-2, TRN-1).
 
 ## Next recommended action
-Phase 8 complete; issues #1–#68 on GitHub. Next: Phase 9, Implementation, starting with M0 (on the user's go-ahead).
+CI-0 (#1): PR with the token tool, deny rules and setup guide; the user then creates the App. Next: M0-01 (#15), repository scaffold.

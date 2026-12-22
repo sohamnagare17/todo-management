@@ -28,7 +28,7 @@ An **API-only task management backend in Go** for **individuals and teams**. It 
 | 6 | Database design | ✅ Complete: DBD-1 to DBD-15; pushed e4cc8b7; [docs/05-database-design/](docs/05-database-design/todo-schema.md) |
 | 7 | Testing strategy | ✅ Complete: TST-1 to TST-10; [docs/06-testing/test-strategy.md](docs/06-testing/test-strategy.md) |
 | 8 | Delivery plan | ✅ Complete: DLV-1 to DLV-17; [docs/07-delivery-plan/](docs/07-delivery-plan/); issues #1–#68 |
-| 9 | Implementation (PH-1) | ⏳ Not started |
+| 9 | Implementation (PH-1) | 🔄 In progress: M0 (CI-0, #1) |
 
 ## Key constraints
 - Stack: **Go, go-kit, Valkey, SQLite** (TRN-2). Services: at least **Auth** and **TODO** (TRN-3). Product: **API only** (SC-1 / N1); Swagger UI is developer documentation (TRN-6).
@@ -40,7 +40,7 @@ An **API-only task management backend in Go** for **individuals and teams**. It 
 - No Git or GitHub actions without the user's explicit approval.
 
 ## Pending work
-- Phase 9: Implementation (not started; awaiting the user's go-ahead). See [PROGRESS.md](PROGRESS.md).
+- Phase 9: Implementation, milestone M0 (walking skeleton). See [PROGRESS.md](PROGRESS.md).
 
 ## Exact next action
-**Phase 8 complete** (issues #1–#68 on GitHub). Next: **Phase 9, Implementation**, starting with M0; first CI-0 (#1), which needs the user's approval to create the agents' GitHub App.
+**CI-0 (#1):** merge its PR, then the user creates the agents' GitHub App ([agent-github-app.md](docs/07-delivery-plan/agent-github-app.md)). Next: **M0-01 (#15)**, repository scaffold. From now on every change goes through a pull request (DLV-2).
