@@ -1,0 +1,81 @@
+# CI-1 pipeline skeleton. Job ids are required check names (DLV-2); no path filters.
+name: ci
+
+on:
+  pull_request:
+    branches: [main]
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  MODULES: contracts services/auth services/todo tools/agent-token
+
+jobs:
+  quality:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-go@v5
+        with:
+          go-version: '1.25'
+          cache: true
+          cache-dependency-path: '**/go.sum'
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Install golangci-lint
+        uses: golangci/golangci-lint-action@v8
+        with:
+          version: v2.4
+          install-only: true
+      - name: Build
+        run: for m in $MODULES; do (cd "$m" && go build ./...) || exit 1; done
+      - name: Vet
+        run: for m in $MODULES; do (cd "$m" && go vet ./...) || exit 1; done
+      - name: gofmt
+        run: |
+          out=$(gofmt -l $MODULES)
+          if [ -n "$out" ]; then echo "Unformatted files:"; echo "$out"; exit 1; fi
+      - name: golangci-lint
+        run: for m in $MODULES; do (cd "$m" && golangci-lint run --config "$GITHUB_WORKSPACE/.golangci.yml" ./...) || exit 1; done
+      - name: OpenAPI lint
+        run: npx --yes @redocly/cli@latest lint api/auth.yaml api/todo.yaml
+
+  pr-title:
+    runs-on: ubuntu-latest
+    permissions:
+      pull-requests: read
+    steps:
+      - name: Check PR title (Conventional Commits, TRN-8)
+        if: github.event_name == 'pull_request'
+        uses: amannn/action-semantic-pull-request@v5
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+      - name: Not a pull request
+        if: github.event_name != 'pull_request'
+        run: echo "pr-title only applies to pull requests"
+
+  commits:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Lint commit messages
+        if: github.event_name == 'pull_request'
+        run: |
+          npm install --no-save --no-package-lock @commitlint/cli@19 @commitlint/config-conventional@19
+          npx commitlint --from ${{ github.event.pull_request.base.sha }} --to ${{ github.event.pull_request.head.sha }} --verbose
+      - name: Not a pull request
+        if: github.event_name != 'pull_request'
+        run: echo "commits only applies to pull requests"
