@@ -29,3 +29,6 @@ Thumbs.db
 
 # Local SQLite databases (DB_PATH default)
 data/
+
+# Local backups from make reset (DLV-6)
+/backups/

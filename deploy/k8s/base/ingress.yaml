@@ -1,0 +1,14 @@
+# One ingress on k3d's built-in Traefik; no local TLS (ARC-12).
+# Longest prefix wins: /v1/auth -> Auth, other /v1 -> TODO, /docs -> Swagger UI.
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: todo
+spec:
+  ingressClassName: traefik
+  rules:
+    - http:
+        paths:
+          - {path: /v1/auth, pathType: Prefix, backend: {service: {name: auth, port: {name: http}}}}
+          - {path: /v1, pathType: Prefix, backend: {service: {name: todo, port: {name: http}}}}
+          - {path: /docs, pathType: Prefix, backend: {service: {name: swagger-ui, port: {name: http}}}}
