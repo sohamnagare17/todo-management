@@ -1,7 +1,7 @@
 # Progress
 
 ## Current phase
-**Phase 7: Testing strategy is complete** (2026-12-22); commit pending. Phase 8 (Delivery plan) next.
+**Phase 8: Delivery plan is documented** (DLV-1 to DLV-17); commit pending, then GitHub Milestones and Issues (with the user's approval). Phase 7 committed and pushed (a956eda).
 
 Phase 3 steps: (1) settle open questions; (2) functional requirements per feature area (FR-xxx, each approved by the user); (3) non-functional requirements; (4) user stories with acceptance criteria (US-xxx); (5) consistency check, document updates, commit after approval.
 
@@ -59,9 +59,11 @@ Phase 3 steps: (1) settle open questions; (2) functional requirements per featur
 | 2026-12-22 | Phase 6 complete: approach decisions (sqlc + goose, storage rules, history table, FTS5 search), Auth schema, TODO schema in four areas, query-coverage map. DBD-1 to DBD-15 approved. |
 | 2026-12-22 | Phase 6 committed and pushed (e4cc8b7). Phase 7 (Testing strategy) started. |
 | 2026-12-22 | Phase 7 complete: Gherkin via godog against the real API (also the end-to-end suite), per-scenario data, seven k6 scenarios, unit/integration levels, 80% coverage gate; review refinements for concurrency, Valkey recovery, security and schedulers. TST-1 to TST-10 and API-21 approved. |
+| 2026-12-22 | Phase 7 committed and pushed (a956eda). CI/CD plan approved (DLV-1 to DLV-7). Phase 8 (Delivery plan) started. |
+| 2026-12-22 | Delivery plan documented: CI/CD plan, milestones by feature area, 68 issues (all 73 FRs and 77 stories traced), Supervisor and Worker workflow (DLV-1 to DLV-17). |
 
 ## Pending activities
-1. Phase 8: Delivery plan (not started; awaiting the user's go-ahead).
+1. Phase 8: commit the delivery plan, then create GitHub Milestones M0–M8, labels and the 68 issues (each step needs approval).
 
 ## Unresolved questions
 Found while documenting the approved scope. None of them change an approved decision; each needs a user decision, normally during Phase 3.
@@ -80,4 +82,4 @@ New questions are added here.
 Approved as GIT-1, with Conventional Commits (TRN-8) and the multi-agent workflow (TRN-9). Every Git step (commit, push, repository changes, merges) needs the user's explicit approval. Every commit is checked for secrets and personal data first. Repository: public `todo-management` (GIT-2, TRN-1).
 
 ## Next recommended action
-Phase 7 complete (TST-1 to TST-10, API-21), commit pending. Next: Phase 8, Delivery plan (on the user's go-ahead).
+Phase 8 documented (DLV-1 to DLV-17); commit pending. Next: create GitHub Milestones, labels and 68 issues, with approval. All 73 FRs and 77 user stories are traced to issues.

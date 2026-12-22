@@ -22,6 +22,7 @@ The project documentation in this repository is the **source of truth**. Do not 
 - Do not run `git init`, commit, push, or create GitHub repositories/branches without explicit approval.
 - Commit messages follow Conventional Commits (TRN-8).
 - Never commit secrets, credentials or personal data.
+- During implementation, agents follow [docs/07-delivery-plan/agent-workflow.md](docs/07-delivery-plan/agent-workflow.md).
 
 ## At the end of every major phase
 Update PROJECT_CONTEXT.md, PROGRESS.md and (if decisions changed) DECISION_LOG.md, and check detailed documents for consistency.
