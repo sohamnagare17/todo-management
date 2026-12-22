@@ -43,6 +43,7 @@ Phase 3 steps: (1) settle open questions; (2) functional requirements per featur
 | 2026-12-22 | Batch 3 (HIS + NTF + VW + API) approved and written (US-HIS-01–05, US-NTF-01–07, US-VW-01–06, US-API-01–09); gaps G6–G8 approved as HI-6, RE-8, NT-2. **Step 4 complete: 77 stories, all 73 FRs covered.** |
 | 2026-12-22 | Step 5: consistency check passed (all FRs covered, no missing IDs or broken links, no secrets); Phase 3 committed and pushed (6a871af). **Phase 3 complete.** |
 
+## Pending activities
 1. Phase 4: Architecture (not started; awaiting the user's go-ahead).
 
 ## Unresolved questions
