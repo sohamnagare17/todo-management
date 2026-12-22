@@ -73,6 +73,23 @@ jobs:
           path: coverage/
           if-no-files-found: ignore
 
+  coverage:
+    needs: test
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    env:
+      # DLV-3: add a service here (auth, todo) in its first PR with service/domain code; never remove it.
+      COVERAGE_GATE_SERVICES: ""
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          name: coverage
+          path: coverage/
+      - name: Coverage report and gate (TST-4, DLV-3)
+        run: bash scripts/ci/cover-report.sh coverage
+
   secret-scan:
     runs-on: ubuntu-latest
     env:
