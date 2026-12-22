@@ -13,7 +13,9 @@ if cluster_exists; then
   echo "Cluster $CLUSTER exists."
 else
   echo "Creating cluster $CLUSTER (ingress on http://localhost:$HOST_PORT)..."
-  k3d cluster create "$CLUSTER" -p "${HOST_PORT}:80@loadbalancer" --wait
+  # Pin the API to 127.0.0.1: otherwise k3d writes host.docker.internal into the
+  # kube config, which is unreachable on some Windows machines.
+  k3d cluster create "$CLUSTER" --api-port 127.0.0.1:6550 -p "${HOST_PORT}:80@loadbalancer" --wait
 fi
 kubectl config use-context "$CONTEXT" >/dev/null
 

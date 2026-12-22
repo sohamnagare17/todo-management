@@ -1,8 +1,14 @@
 #!/usr/bin/env bash
 # Shared settings and helpers for the local deployment scripts (ARC-11, ARC-12, DLV-6).
 set -euo pipefail
+# Errors inside $(...) must stop the script too (a failed backup must never be followed by a delete).
+shopt -s inherit_errexit
+# Git Bash on Windows rewrites arguments that look like paths (/mnt/...) into Windows paths;
+# the paths passed to kubectl exec are paths inside the pod, so turn that off.
+export MSYS_NO_PATHCONV=1 MSYS2_ARG_CONV_EXCL="*"
 
-ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)"
+# pwd -W gives C:/... on Git Bash (native Windows tools need it, since path rewriting is off); plain pwd elsewhere.
+ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && { pwd -W 2>/dev/null || pwd; })"
 CLUSTER="todo-local"
 CONTEXT="k3d-${CLUSTER}"
 NS="todo"
@@ -88,6 +94,8 @@ backup_volumes() {
   mkdir -p "$dest"
   for p in "${DATA_PVCS[@]}"; do
     k exec data-helper -- tar cf - -C "/mnt/$p" . > "$dest/$p.tar"
+    # DLV-6: never continue to a delete with an empty or missing backup.
+    [ -s "$dest/$p.tar" ] || die "backup of $p is empty; nothing was deleted. Backup set: $dest"
   done
   # Prune: keep the newest $KEEP_BACKUPS sets (names sort by time).
   ls -1d "$BACKUP_DIR"/*/ 2>/dev/null | sort | head -n -"$KEEP_BACKUPS" | while read -r old; do rm -rf "$old"; done
