@@ -50,12 +50,18 @@ Approved V1 scope (approved 2026-12-21), V2 backlog, and non-goals. Decision IDs
 - **API quality:** rate limiting, idempotent requests, versioning, consistent errors (OP-1).
 
 ## Non-functional expectations (summary)
-Detailed requirements will be written in `docs/02-requirements/non-functional-requirements.md` during Phase 3.
+Detailed requirements: [non-functional-requirements.md](../02-requirements/non-functional-requirements.md).
 - **Scale:** moderate; limits are 50 Members per team, 20 team workspaces per user, 10k open tasks per workspace (TK-5) (NF-1, NF-2).
 - **Reliability:** on-time and non-duplicated reminders; a change and its history record succeed or fail together; safe retries; concurrent-edit detection (NF-R).
 - **Security:** workspace isolation; server-side permission checks; no account enumeration; rate limiting (NF-S).
 - **Data:** account deletion with anonymized team content; teams must be transferred or deleted first; purge after the recovery period (NF-D).
 - **Design for later:** the task model must leave room for recurring tasks (RC-2).
+
+## Engineering & delivery (Phase 3.5)
+- **Stack:** Go, go-kit, Valkey, SQLite (TRN-2). **Services:** at least Auth and TODO (TRN-3).
+- **Deployment:** local Kubernetes (kind, k3d or k3s) with CI/CD (TRN-7).
+- **Documentation and tests:** OpenAPI + Swagger UI (TRN-6); Gherkin feature files, end-to-end tests, k6 load tests (TRN-4, TRN-5).
+- Decisions: TRN-1 to TRN-11 in [DECISION_LOG.md](../../DECISION_LOG.md).
 
 ## V2 backlog (OP-2, RC-1, SF-4, C-E, C-F1, INV-6, P1-X)
 Recurring tasks · labels/tags · attachments · email and webhooks (including email addresses on accounts, with verification; EM-1) · invite links and inviting non-users · bulk actions · export (CSV/JSON) · saved views · comment search · richer link types. · reminder extras: smart default reminders, daily/weekly digest, escalation, snooze, default-reminder preference, one-off overdue notice · fixed-clock-time reminders (RE-1)
@@ -66,7 +72,7 @@ Recurring tasks · labels/tags · attachments · email and webhooks (including e
 ## V1 non-goals (SC-1)
 | # | Not in V1 |
 |---|-----------|
-| N1 | A user interface. The API is the product. |
+| N1 | A user interface. The API is the product. (Swagger UI for API documentation is developer documentation, not a product UI; TRN-6.) |
 | N2 | Billing, plans, payments |
 | N3 | Single sign-on |
 | N4 | Push notifications and email |

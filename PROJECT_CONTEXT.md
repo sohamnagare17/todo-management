@@ -21,16 +21,20 @@ An **API-only task management backend in Go** for **individuals and teams**. It 
 | 1 | Product Discovery | ✅ Complete. V1 scope approved 2026-12-21 |
 | 2 | Documentation Foundation | ✅ Complete (2026-12-21). Repository: https://github.com/sohamnagare17/todo-management |
 | 3 | Feature Definition & Functional Requirements | ✅ Complete (2026-12-22): 73 FRs, NFRs, 77 user stories |
+| 3.5 | Requirements Reconciliation (engineering & delivery) | ✅ Complete (2026-12-22): TRN-1 to TRN-11; full V1 kept (TRN-11); commit pending |
 | 4+ | Architecture → API design → Database design → Testing → Delivery plan, then implementation (PH-1) | ⏳ Not started |
 
 ## Key constraints
-- Language: **Go**. Product: **API only** (no UI) (SC-1 / N1).
+- Stack: **Go, go-kit, Valkey, SQLite** (TRN-2). Services: at least **Auth** and **TODO** (TRN-3). Product: **API only** (SC-1 / N1); Swagger UI is developer documentation (TRN-6).
+- Deployment: **local Kubernetes** with CI/CD (TRN-7). Commits: **Conventional Commits** (TRN-8). Development: 1 Supervisor + 2–4 Worker agents, human approval before merge (TRN-9).
+- Repository is **public**; work tracked with GitHub Issues (TRN-1).
+- Scope: **full V1 kept** and delivered incrementally (TRN-11).
 - Planning before implementation: no code until the planning phases are approved.
 - Decisions follow Proposed → Approved only with the user's explicit approval.
 - No Git or GitHub actions without the user's explicit approval.
 
 ## Pending work
-- Phase 3: functional requirements, non-functional requirements, user stories (see [PROGRESS.md](PROGRESS.md)).
+- Phase 3.5 commit. See [PROGRESS.md](PROGRESS.md).
 
 ## Exact next action
-**Phase 4: Architecture** is next (PH-1). Start when the user gives the go-ahead: agree the phase scope, then ask the first architecture question. Record decisions as ADRs (I-7) and in DECISION_LOG.md.
+Commit Phase 3.5 (with approval). Then **Phase 4: Architecture** (PH-1): start when the user gives the go-ahead: agree the phase scope, then ask the first architecture question. Record decisions as ADRs (I-7) and in DECISION_LOG.md.

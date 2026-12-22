@@ -4,6 +4,7 @@ User stories with acceptance criteria. Format and rules: US-1 in [DECISION_LOG.m
 
 - Each story serves one user goal and lists the requirements it **covers** ([functional-requirements.md](functional-requirements.md)) and relevant **NFRs** ([non-functional-requirements.md](non-functional-requirements.md)) for testing.
 - Stories never add behaviour; gaps are decided by the user and recorded in the decision log first.
+- Gherkin `.feature` files are derived from these stories (TRN-4); the stories stay the source.
 - Permissions follow [roles-and-permissions.md](../01-product/roles-and-permissions.md). An **outsider** (a logged-in user who is not a workspace member) gets **"not found"** for anything in that workspace (FR-API-01); a **Member** attempting an Owner-only action gets **"forbidden"** (FR-API-02).
 
 | Batch | Areas | Status |

@@ -7,8 +7,9 @@ The project documentation in this repository is the **source of truth**. Do not 
 2. Read [DECISION_LOG.md](DECISION_LOG.md).
 3. Read [PROGRESS.md](PROGRESS.md).
 4. Read the detailed documents for the current phase (linked from PROJECT_CONTEXT.md).
-5. Identify the last completed activity and the exact next action, then continue from there.
-6. If information is missing or conflicting, ask the user. Never guess.
+5. If a `local/` folder exists, read it too (local-only context, kept out of the repository).
+6. Identify the last completed activity and the exact next action, then continue from there.
+7. If information is missing or conflicting, ask the user. Never guess.
 
 ## Working rules
 - Ask one question at a time. Explain options, trade-offs and a recommendation in plain language.
@@ -19,6 +20,7 @@ The project documentation in this repository is the **source of truth**. Do not 
 - Do not introduce new features silently. Do not start implementation before planning phases are approved.
 - Each fact lives in one document; elsewhere, link to it and cite decision IDs.
 - Do not run `git init`, commit, push, or create GitHub repositories/branches without explicit approval.
+- Commit messages follow Conventional Commits (TRN-8).
 - Never commit secrets, credentials or personal data.
 
 ## At the end of every major phase

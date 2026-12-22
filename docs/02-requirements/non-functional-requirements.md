@@ -1,8 +1,9 @@
 # Non-Functional Requirements (V1)
 
-Measurable quality targets, approved by the user on 2026-12-21 (NFQ-1 in [DECISION_LOG.md](../../DECISION_LOG.md)). They turn the discovery expectations (NF-1, NF-2, NF-R, NF-S, NF-D) into targets that testing can check. Functional behaviour is in [functional-requirements.md](functional-requirements.md).
+Measurable quality targets, approved by the user on 2026-12-21 (NFQ-1 in [DECISION_LOG.md](../../DECISION_LOG.md)). They turn the discovery expectations (NF-1, NF-2, NF-R, NF-S, NF-D) into targets that testing can check. Functional behaviour is in [functional-requirements.md](functional-requirements.md). Adjusted for local Kubernetes deployment on 2026-12-22 (TRN-10).
 
 ## Performance and scale
+Targets are measured with k6 (NFR-TST-03) on a **documented reference local cluster** (TRN-10). If a target is not met, it comes back to the user as a decision.
 
 | ID | Requirement | Target | Source |
 |----|-------------|--------|--------|
@@ -15,9 +16,9 @@ Measurable quality targets, approved by the user on 2026-12-21 (NFQ-1 in [DECISI
 
 | ID | Requirement | Target | Source |
 |----|-------------|--------|--------|
-| NFR-REL-01 | Availability | **99.5% per month** (about 3.6 hours of downtime), assuming a single-region deployment | NF-R |
+| NFR-REL-01 | Availability | **Designed for availability**: health and readiness checks, automatic restart on failure. Not a measured target on the local cluster. | NF-R, TRN-10 |
 | NFR-REL-02 | Reminder delivery | Within **1 minute**, **never twice**, and **not lost** if the server restarts | NF-R (R1) |
-| NFR-REL-03 | Backups and recovery | **Daily** backups; at most **24 hours** of data lost in a disaster; service restored within **4 hours**; restore tested before launch | NF-R |
+| NFR-REL-03 | Backups and recovery | A **backup and restore script** for the SQLite data; **restore tested once** before delivery | NF-R, TRN-10 |
 | NFR-REL-04 | Atomic history, safe retries, conflict detection | As specified in FR-HIS-02, FR-API-03 and FR-API-04 | NF-R (R2–R4) |
 
 ## Security and privacy
@@ -30,7 +31,7 @@ Measurable quality targets, approved by the user on 2026-12-21 (NFQ-1 in [DECISI
 | NFR-SEC-04 | Logs | Never contain passwords, recovery codes, session tokens, or comment or description text | NF-S, C-DEL |
 | NFR-SEC-05 | Secrets | Never stored in the repository; supplied through configuration | — |
 | NFR-PRIV-01 | Personal data held | Only username, display name, time zone and the user's own content | EM-1 |
-| NFR-PRIV-02 | Deleted data in backups | Backups are kept for **at most 30 days**, so purged or deleted data disappears from them within 30 days | NF-D, C-DEL |
+| NFR-PRIV-02 | Deleted data in backups | The backup script keeps backups for **at most 30 days**, so purged or deleted data disappears from them within 30 days | NF-D, C-DEL |
 
 ## Operability and maintainability
 
@@ -40,4 +41,19 @@ Measurable quality targets, approved by the user on 2026-12-21 (NFQ-1 in [DECISI
 | NFR-OPS-02 | Health check | A health endpoint for deployment and monitoring | — |
 | NFR-OPS-03 | Metrics | Request rates, error rates, response times and reminder delays are measured | NF-R |
 | NFR-MNT-01 | Automated tests | Run on every push (CI); at least **80% coverage of business rules** (permissions, transitions, assignment) | D1 |
-| NFR-MNT-02 | Local setup | The whole system starts locally with **one command** | — |
+| NFR-MNT-02 | Local setup | **One command** creates the local Kubernetes cluster and deploys every service | TRN-7, TRN-10 |
+
+## Engineering & delivery requirements
+Added in Phase 3.5 (TRN-2 to TRN-9).
+
+| ID | Requirement | Target | Source |
+|----|-------------|--------|--------|
+| NFR-ENG-01 | Technology stack | **Go, go-kit, Valkey, SQLite** | TRN-2 |
+| NFR-ENG-02 | Services | At least two independent services: **Auth** and **TODO**; boundaries designed in Phase 4 | TRN-3 |
+| NFR-TST-01 | Behaviour specifications | **Gherkin `.feature` files** for all approved features, derived from the user stories | TRN-4 |
+| NFR-TST-02 | End-to-end tests | Cover the **complete API** | TRN-5 |
+| NFR-TST-03 | Load tests | **k6** scenarios for the performance targets (NFR-PERF-01 to 03) | TRN-5 |
+| NFR-DOC-01 | API documentation | **OpenAPI** specification served through **Swagger UI** (developer documentation, not a product UI) | TRN-6 |
+| NFR-DEP-01 | Deployment | **Local Kubernetes** (kind, k3d or k3s) | TRN-7 |
+| NFR-CI-01 | CI/CD | Automated quality checks, tests, image building and local deployment | TRN-7 |
+| NFR-PROC-01 | Development workflow | **Conventional Commits**; one Supervisor + 2–4 Worker agents; GitHub Issues; isolated branches/worktrees; pull requests with CI checks; human approval before merge | TRN-8, TRN-9 |

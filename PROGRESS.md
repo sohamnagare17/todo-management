@@ -1,7 +1,7 @@
 # Progress
 
 ## Current phase
-**Phase 3: Feature Definition & Functional Requirements is complete** (2026-12-22): 73 FRs, NFRs and 77 user stories approved and pushed. Next: Phase 4, Architecture (PH-1).
+**Phase 3.5: Requirements Reconciliation is complete** (2026-12-22), pending its commit. Engineering and delivery requirements reconciled (TRN-1 to TRN-11). Next: Phase 4, Architecture.
 
 Phase 3 steps: (1) settle open questions; (2) functional requirements per feature area (FR-xxx, each approved by the user); (3) non-functional requirements; (4) user stories with acceptance criteria (US-xxx); (5) consistency check, document updates, commit after approval.
 
@@ -42,36 +42,31 @@ Phase 3 steps: (1) settle open questions; (2) functional requirements per featur
 | 2026-12-21 | Batch 2 (TSK + ASG + COL) drafted; review feedback applied: G3, G4 (with clarification), G5 approved (TK-6, TK-7, AS-6; FR-TSK-01/04/08 and FR-ASG-04 updated). Q15 resolved: the user confirmed OD-1 stays Approved. **Batch 2 approved and written** (US-TSK-01 to 11, US-ASG-01 to 08, US-COL-01 to 10). |
 | 2026-12-22 | Batch 3 (HIS + NTF + VW + API) approved and written (US-HIS-01–05, US-NTF-01–07, US-VW-01–06, US-API-01–09); gaps G6–G8 approved as HI-6, RE-8, NT-2. **Step 4 complete: 77 stories, all 73 FRs covered.** |
 | 2026-12-22 | Step 5: consistency check passed (all FRs covered, no missing IDs or broken links, no secrets); Phase 3 committed and pushed (6a871af). **Phase 3 complete.** |
+| 2026-12-22 | Phase 3.5: engineering and delivery requirements reviewed; TRN-1 to TRN-10 approved and recorded; GIT-1 approved; NFRs adjusted for local Kubernetes (REL-01, REL-03, PRIV-02, PERF-01–03, MNT-02); engineering NFRs added; source mapping kept locally in `local/`. No FR or user story changed. |
+| 2026-12-22 | Q16 resolved: no scope reduction (TRN-11). Full V1 stays; incremental delivery in delivery-plan order. **Phase 3.5 complete.** |
 
 ## Pending activities
-1. Phase 4: Architecture (not started; awaiting the user's go-ahead).
+1. Phase 3.5: commit and push (needs approval).
+2. Phase 4: Architecture (after Phase 3.5 is committed and the user gives the go-ahead).
 
 ## Unresolved questions
 Found while documenting the approved scope. None of them change an approved decision; each needs a user decision, normally during Phase 3.
 
-New questions found while writing requirements are added here.
+New questions are added here.
 
 | # | Question | Context |
 |---|----------|---------|
+| Q18 | How do the Auth and TODO services keep data consistent across services, e.g. on account deletion (NFR-REL-04, ACS-5, ACS-8)? | Phase 4 |
+| Q19 | Can SQLite sustain 200 requests/s (NFR-PERF-03)? | Phase 4, then k6 |
+| Q20 | kind, k3d or k3s for local Kubernetes (TRN-7)? | Phase 4 |
 
 ## Decisions awaiting approval
 | ID | Decision |
 |----|----------|
-| GIT-1 | Git/GitHub workflow (below). |
+| — | None. |
 
-## Proposed Git/GitHub workflow
-Each step that needs approval waits for the user's explicit approval.
-
-1. Create the initial documents locally. ✅ Done
-2. User reviews them; revise until approved. ✅ Done (approved 2026-12-21)
-3. `git init`, set the main branch name, add `.gitignore`. ✅ Done (approved; branch `main`, 2026-12-21)
-4. User confirms their Git identity (name and email) is configured. ✅ Identity is configured on this machine (not changed by Claude).
-5. First commit, `docs: add project foundation and approved product scope`; the file list and message are shown first. ✅ Done (approved 2026-12-21; no co-author line)
-6. Create the GitHub repository. ✅ Done: public repository `todo-management` (https://github.com/sohamnagare17/todo-management), approved 2026-12-21 (GIT-2).
-7. Push the main branch. ✅ Done (2026-12-21); `main` tracks `origin/main`.
-8. Later phases: one commit per approved document set (for example, `docs: add functional requirements`). Needs approval each time.
-
-Every commit is checked for secrets and personal data first.
+## Git/GitHub workflow
+Approved as GIT-1, with Conventional Commits (TRN-8) and the multi-agent workflow (TRN-9). Every Git step (commit, push, repository changes, merges) needs the user's explicit approval. Every commit is checked for secrets and personal data first. Repository: public `todo-management` (GIT-2, TRN-1).
 
 ## Next recommended action
-Start Phase 4 (Architecture) when the user gives the go-ahead: agree its scope and the first architecture question, recording decisions as ADRs (I-7) and in the decision log.
+Commit Phase 3.5 (with approval); then start Phase 4 (Architecture) when the user gives the go-ahead.
