@@ -1,0 +1,11 @@
+# sqlc configuration (DBD-1). Queries arrive with the first tables (M2-01).
+# Generate with: make generate
+version: "2"
+sql:
+  - engine: sqlite
+    schema: internal/store/migrations
+    queries: internal/store/queries
+    gen:
+      go:
+        package: db
+        out: internal/store/db

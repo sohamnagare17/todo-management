@@ -16,6 +16,8 @@ type Config struct {
 	Port            int
 	LogLevel        slog.Level
 	ShutdownTimeout time.Duration
+	// DBPath is the SQLite file (ARC-7); empty means the service default.
+	DBPath string
 	// ServiceSecret authenticates internal cluster-only calls (ARC-4). Never logged.
 	ServiceSecret string
 }
@@ -47,6 +49,7 @@ func Load(getenv func(string) string, requireSecret bool) (Config, error) {
 		}
 		c.ShutdownTimeout = d
 	}
+	c.DBPath = getenv("DB_PATH")
 	c.ServiceSecret = getenv("SERVICE_SECRET")
 	if requireSecret && len(c.ServiceSecret) < 32 {
 		return Config{}, fmt.Errorf("SERVICE_SECRET must be set and at least 32 characters")

@@ -26,3 +26,6 @@ Thumbs.db
 
 # Agent worktrees (DLV-17)
 /.claude/worktrees/
+
+# Local SQLite databases (DB_PATH default)
+data/
