@@ -18,7 +18,7 @@ The single source for **who can do what**. Decision IDs refer to [DECISION_LOG.m
 | Edit details, priority, links, checklist items | ✅ | Only as **creator or assignee** | T-E, PR-3, C-F4, C-G1 |
 | Change status; check/uncheck checklist items | ✅ | Only as **assignee** | T-S, C-G2 |
 | Delete a task (soft delete) | ✅ | Only as **creator or assignee** | T-D, T-SD |
-| Restore a deleted task | ✅ | Only the Member **who deleted it** | TR-1 |
+| Restore a deleted task | ✅ | Only the Member **who deleted it**, while still a member | TR-1, TR-3 |
 | Workload view | ✅ | ❌ | V-D1 |
 
 ### Assignment
@@ -40,6 +40,7 @@ The single source for **who can do what**. Decision IDs refer to [DECISION_LOG.m
 | Edit a comment | Own comments only | Own comments only | C-A2 |
 | Delete a comment | Any comment | Own comments only | C-A3 |
 | Watch / unwatch (self only) | ✅ | ✅ | T-W1, P2-W |
+| Set / edit / delete own reminders on any task they can see (personal; only the setter is notified) | ✅ | ✅ | RM-1 |
 | Mention current Members (in comments) | ✅ | ✅ | C-B1, C-B2 |
 
 ### Workspace administration
@@ -48,6 +49,7 @@ The single source for **who can do what**. Decision IDs refer to [DECISION_LOG.m
 | Invite Members, revoke invites | ✅ | ❌ | INV-1, INV-2 |
 | Remove Members | ✅ | ❌ | LV-2 |
 | Transfer ownership | ✅ | ❌ | LV-4 |
+| Rename the workspace, change its time zone | ✅ | ❌ | WSM-1 |
 | Delete the workspace (soft delete) | ✅ | ❌ | LV-5, LV-7 |
 | Leave the workspace | Only after transferring ownership (a sole Owner can only delete the workspace) | ✅ | LV-1, LV-3, LV-5 |
 
@@ -58,8 +60,9 @@ The single source for **who can do what**. Decision IDs refer to [DECISION_LOG.m
 4. When a task returns to the **unassigned pool**, its status **resets to To Do** (T-U5).
 5. A Member cannot unassign themselves from a **Done** task (ED-8).
 6. If two Members self-assign the same task at the same time, the first succeeds and the second gets "already taken" (ED-10).
-7. Reminders set by a previous assignee on the task are cancelled when they are unassigned (ED-7). The previous assignee keeps watching (ED-6).
+7. Reminders set by a previous assignee on the task are cancelled when they are unassigned (ED-7); anyone who leaves or is removed loses their reminders in that workspace (RM-2). The previous assignee keeps watching (ED-6).
 8. A restored task keeps its assignee only if that person is still a Member (ED-11).
+9. A direct reassignment keeps the status (AS-1); the Owner can change the assignment of a Done task (AS-2); only current members can be assigned (AS-5).
 
 ### Unassignment request workflow (T-U6, T-U7)
 - Only the assignee of an **Owner-assigned** task can request; a **reason** is required.
@@ -76,14 +79,16 @@ The single source for **who can do what**. Decision IDs refer to [DECISION_LOG.m
 | An unassignment request is created / decided | Owner / Member | T-U7 |
 | A Member is removed, so their tasks are auto-unassigned | Owner | ED-9 |
 
+Which notification types can be muted, and which are always on: NT-1.
+
 ## Membership lifecycle
-- **Joining:** only by Owner invitation, to an **existing user** (by username or email), accepted or declined in-app (INV-1). Invites move from pending to accepted / declined / revoked / expired (7 days), with one pending invite per person (INV-2, INV-3). The Owner is notified of the outcome (INV-4). Invites don't reveal whether an email has an account (NF-S).
+- **Joining:** only by Owner invitation, to an **existing user** (by **username**; EM-1), accepted or declined in-app (INV-1). Invites move from pending to accepted / declined / revoked / expired (7 days), with one pending invite per person (INV-2, INV-3). The Owner is notified of the outcome (INV-4). Inviting an unknown username returns "user not found" (WSM-2).
 - **Leaving:** Members can leave freely; the Owner is notified (LV-1).
 - **Removal:** by the Owner; the removed Member is notified (LV-2). Leaving or removal auto-unassigns that person's tasks as a system action (ED-9).
 - **Ownership transfer:** required before the Owner leaves (LV-3); accept-based; the old Owner becomes a Member (LV-4); one pending transfer at a time, auto-cancelled if the target leaves (LV-6).
 - **Workspace deletion:** Owner only; soft delete with recovery; deletion hides tasks, restoring brings them back (LV-5, LV-7).
 - **Account deletion:** a user who owns a team must transfer or delete it first (NF-D).
-- Invitations, leaving, removal and transfers are recorded in workspace-level history (INV-5, LV-8).
+- Invitations, leaving, removal and transfers are recorded in workspace-level history (INV-5, LV-8). All workspace members see neutral membership events; only the Owner sees invite details and removals (VH-1, VH-2).
 
 ## Personal workspaces (PW-1 to PW-3)
 - The user holds **every permission**; the creator is automatically the assignee.

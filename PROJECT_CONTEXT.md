@@ -9,6 +9,9 @@ An **API-only task management backend in Go** for **individuals and teams**. It 
 - Approved V1 scope, V2 backlog, non-goals: [docs/01-product/product-scope.md](docs/01-product/product-scope.md)
 - Workspaces, roles, permission matrix: [docs/01-product/roles-and-permissions.md](docs/01-product/roles-and-permissions.md)
 - Terminology: [docs/01-product/glossary.md](docs/01-product/glossary.md)
+- Functional requirements (FR-xxx): [docs/02-requirements/functional-requirements.md](docs/02-requirements/functional-requirements.md)
+- Non-functional requirements (NFR-xxx): [docs/02-requirements/non-functional-requirements.md](docs/02-requirements/non-functional-requirements.md)
+- User stories (US-xxx) and traceability matrix: [docs/02-requirements/user-stories.md](docs/02-requirements/user-stories.md)
 - All decisions and their status: [DECISION_LOG.md](DECISION_LOG.md)
 - Detailed progress and open questions: [PROGRESS.md](PROGRESS.md)
 
@@ -17,8 +20,8 @@ An **API-only task management backend in Go** for **individuals and teams**. It 
 |---|-------|--------|
 | 1 | Product Discovery | ✅ Complete. V1 scope approved 2026-12-21 |
 | 2 | Documentation Foundation | ✅ Complete (2026-12-21). Repository: https://github.com/sohamnagare17/todo-management |
-| 3 | Feature Definition & Functional Requirements | ⏳ Not started (`docs/02-requirements/`) |
-| 4+ | Architecture, API design, database design, testing, delivery plan, then implementation | ⏳ Not started. Order to be confirmed |
+| 3 | Feature Definition & Functional Requirements | 🔄 In progress (started 2026-12-21): requirements and all 77 user stories approved; consistency check done; commit pending |
+| 4+ | Architecture → API design → Database design → Testing → Delivery plan, then implementation (PH-1) | ⏳ Not started |
 
 ## Key constraints
 - Language: **Go**. Product: **API only** (no UI) (SC-1 / N1).
@@ -27,8 +30,7 @@ An **API-only task management backend in Go** for **individuals and teams**. It 
 - No Git or GitHub actions without the user's explicit approval.
 
 ## Pending work
-- Start Phase 3 (needs the user's go-ahead).
-- Unresolved details found while documenting (listed in [PROGRESS.md](PROGRESS.md#unresolved-questions)).
+- Phase 3: functional requirements, non-functional requirements, user stories (see [PROGRESS.md](PROGRESS.md)).
 
 ## Exact next action
-**Start Phase 3, Feature Definition & Functional Requirements**, once the user gives the go-ahead. Recommended first question: resolve Q1 (password reset vs. no email) in [PROGRESS.md](PROGRESS.md#unresolved-questions). Requirements go in `docs/02-requirements/` (create the folder when the phase starts, I-4).
+**Phase 3, step 4:** functional and non-functional requirements are approved. Story format approved (US-1). All 77 user stories approved (Batches 1–3). Next: **step 5**, the Phase 3 consistency check, then the user approves the commit (`docs/02-requirements/`).

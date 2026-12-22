@@ -22,7 +22,7 @@ Terms used in all project documents. Use them exactly as defined here.
 | **Reopen** | Moving a Done task back to To Do. | V-T |
 | **Priority** | One of None, Low, Medium, High, Urgent. | PR-1 |
 | **Due date** | A date with an optional time. A date-only due date ends at end of day. | V-DUE1, DUE-3 |
-| **Overdue** | A task whose due date has passed (in its workspace time zone) and whose status is not Done. Tasks without a due date are never overdue. (The "no due date is never overdue" part is proposed; see PROGRESS.md Q8.) | V-DUE2 |
+| **Overdue** | A task whose due date has passed (in its workspace time zone) and whose status is not Done. Tasks without a due date are never overdue. | V-DUE2, OD-1 |
 | **Workspace time zone** | The time zone that decides "overdue" in a team workspace, set by the Owner. A personal workspace uses the user's own time zone. | V-DUE2 |
 | **Reminder** | A user-set, in-app notification relative to a task's due date. | P1-A, P1-CH |
 | **Notification** | An in-app message to a user. The only delivery channel in V1. | P1-CH, OP-1 |
