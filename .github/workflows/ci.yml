@@ -120,3 +120,50 @@ jobs:
       - name: Not a pull request
         if: github.event_name != 'pull_request'
         run: echo "commits only applies to pull requests"
+
+  # One job (not a matrix) so the required check is named exactly `build` (DLV-2).
+  build:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@v4
+      - uses: docker/setup-buildx-action@v3
+      - name: Build Auth image
+        uses: docker/build-push-action@v6
+        with:
+          context: .
+          file: services/auth/Dockerfile
+          tags: todo-management/auth:ci
+          push: false
+          load: true
+          cache-from: type=gha,scope=auth
+          cache-to: type=gha,mode=max,scope=auth
+      - name: Build TODO image
+        uses: docker/build-push-action@v6
+        with:
+          context: .
+          file: services/todo/Dockerfile
+          tags: todo-management/todo:ci
+          push: false
+          load: true
+          cache-from: type=gha,scope=todo
+          cache-to: type=gha,mode=max,scope=todo
+      - name: Build Swagger UI image
+        uses: docker/build-push-action@v6
+        with:
+          context: .
+          file: deploy/swagger-ui/Dockerfile
+          tags: todo-management/swagger-ui:ci
+          push: false
+          load: true
+          cache-from: type=gha,scope=swagger-ui
+          cache-to: type=gha,mode=max,scope=swagger-ui
+      - name: Save images
+        run: docker save -o "$RUNNER_TEMP/images.tar" todo-management/auth:ci todo-management/todo:ci todo-management/swagger-ui:ci
+      - name: Upload images (consumed by deploy-k3d, CI-6)
+        uses: actions/upload-artifact@v4
+        with:
+          name: images
+          path: ${{ runner.temp }}/images.tar
+          retention-days: 1

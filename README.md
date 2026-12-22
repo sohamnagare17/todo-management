@@ -34,6 +34,7 @@ make build   # build every module
 make test    # run unit tests (with -race)
 make vet     # go vet
 make lint    # golangci-lint (install: https://golangci-lint.run)
+make images  # build the Docker images (todo-management/*:dev; needs Docker)
 make fmt     # format code
 make secrets # gitleaks scan of git history (install: https://github.com/gitleaks/gitleaks)
 ```

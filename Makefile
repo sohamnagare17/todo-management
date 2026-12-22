@@ -1,7 +1,7 @@
 # Developer commands. Deployment targets (up, down, reset, restore) arrive with CI-5.
 MODULES := contracts services/auth services/todo tools/agent-token tests/e2e
 
-.PHONY: help build test vet lint fmt fmt-check tidy secrets
+.PHONY: help build test vet lint fmt fmt-check tidy secrets images
 
 help: ## List targets
 	@grep -E '^[a-z-]+:.*## ' $(MAKEFILE_LIST) | awk -F':.*## ' '{printf "  %-10s %s\n", $$1, $$2}'
@@ -30,3 +30,8 @@ tidy: ## Tidy every module
 secrets: ## Scan git history for secrets with gitleaks (if installed)
 	@command -v gitleaks >/dev/null || { echo "gitleaks not installed: https://github.com/gitleaks/gitleaks"; exit 1; }
 	@gitleaks git --redact --config .gitleaks.toml .
+
+images: ## Build the Auth, TODO and Swagger UI images (tag :dev; needs Docker)
+	docker build -f services/auth/Dockerfile -t todo-management/auth:dev .
+	docker build -f services/todo/Dockerfile -t todo-management/todo:dev .
+	docker build -f deploy/swagger-ui/Dockerfile -t todo-management/swagger-ui:dev .
