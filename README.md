@@ -14,3 +14,24 @@ An API-only task management backend in **Go**, for individuals and teams. It goe
 | [docs/01-product/glossary.md](docs/01-product/glossary.md) | Terminology |
 | [DECISION_LOG.md](DECISION_LOG.md) | All decisions and their status |
 | [PROGRESS.md](PROGRESS.md) | Progress and open questions |
+
+## Repository layout (ARC-5)
+| Path | Contents |
+|------|----------|
+| `services/auth` | Auth service (Go module) |
+| `services/todo` | TODO service (Go module) |
+| `contracts` | Shared cross-service formats only (Go module) |
+| `tools/agent-token` | Token helper for the agents' GitHub App (Go module) |
+| `go.work` | Ties the modules together for local development |
+| `api/` | OpenAPI specifications |
+
+## Developing
+Requires Go 1.25 and GNU make (on Windows: `winget install ezwinports.make`, then use Git Bash).
+
+```bash
+make help    # list targets
+make build   # build every module
+make test    # run unit tests
+make vet     # go vet
+make fmt     # format code
+```

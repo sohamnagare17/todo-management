@@ -1,0 +1,25 @@
+# Developer commands. Deployment targets (up, down, reset, restore) arrive with CI-5.
+MODULES := contracts services/auth services/todo tools/agent-token
+
+.PHONY: help build test vet fmt fmt-check tidy
+
+help: ## List targets
+	@grep -E '^[a-z-]+:.*## ' $(MAKEFILE_LIST) | awk -F':.*## ' '{printf "  %-10s %s\n", $$1, $$2}'
+
+build: ## Build every module
+	@for m in $(MODULES); do (cd $$m && go build ./...) || exit 1; done
+
+test: ## Run unit tests in every module
+	@for m in $(MODULES); do (cd $$m && go test ./...) || exit 1; done
+
+vet: ## Run go vet in every module
+	@for m in $(MODULES); do (cd $$m && go vet ./...) || exit 1; done
+
+fmt: ## Format all Go code
+	@gofmt -w $(MODULES)
+
+fmt-check: ## Fail if any Go file is not formatted
+	@out=$$(gofmt -l $(MODULES)); if [ -n "$$out" ]; then echo "$$out"; exit 1; fi
+
+tidy: ## Tidy every module
+	@for m in $(MODULES); do (cd $$m && go mod tidy) || exit 1; done
