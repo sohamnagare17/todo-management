@@ -31,8 +31,9 @@ Requires Go 1.25 and GNU make (on Windows: `winget install ezwinports.make`, the
 ```bash
 make help    # list targets
 make build   # build every module
-make test    # run unit tests
+make test    # run unit tests (with -race)
 make vet     # go vet
 make lint    # golangci-lint (install: https://golangci-lint.run)
 make fmt     # format code
+make secrets # gitleaks scan of git history (install: https://github.com/gitleaks/gitleaks)
 ```

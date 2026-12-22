@@ -1,0 +1,7 @@
+# gitleaks config (CI-12). Extends the default rules.
+[extend]
+useDefault = true
+
+[[allowlists]]
+description = "Test-only fixture: fake 32-hex internal API key in the internalapi unit test"
+paths = ['''^services/todo/internal/internalapi/ownsteam_test\.go$''']

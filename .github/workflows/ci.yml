@@ -49,6 +49,46 @@ jobs:
       - name: OpenAPI lint
         run: npx --yes @redocly/cli@latest lint api/auth.yaml api/todo.yaml
 
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-go@v5
+        with:
+          go-version: '1.25'
+          cache: true
+          cache-dependency-path: '**/go.sum'
+      # Docker is available on ubuntu-latest for Testcontainers (no container: key).
+      - name: Test (race)
+        run: |
+          mkdir -p "$GITHUB_WORKSPACE/coverage"
+          for m in $MODULES; do
+            (cd "$m" && go test -race -count=1 -coverprofile="$GITHUB_WORKSPACE/coverage/$(echo "$m" | tr / -).out" ./...) || exit 1
+          done
+      - name: Upload coverage profiles (consumed by CI-3)
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: coverage
+          path: coverage/
+          if-no-files-found: ignore
+
+  secret-scan:
+    runs-on: ubuntu-latest
+    env:
+      GITLEAKS_VERSION: 8.28.0
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Install gitleaks
+        run: |
+          curl -sSfL -o "$RUNNER_TEMP/gitleaks.tar.gz" "https://github.com/gitleaks/gitleaks/releases/download/v${GITLEAKS_VERSION}/gitleaks_${GITLEAKS_VERSION}_linux_x64.tar.gz"
+          tar -xzf "$RUNNER_TEMP/gitleaks.tar.gz" -C "$RUNNER_TEMP" gitleaks
+          "$RUNNER_TEMP/gitleaks" version
+      - name: Scan full history
+        run: '"$RUNNER_TEMP/gitleaks" git --redact --verbose --config .gitleaks.toml .'
+
   pr-title:
     runs-on: ubuntu-latest
     permissions:

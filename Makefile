@@ -1,7 +1,7 @@
 # Developer commands. Deployment targets (up, down, reset, restore) arrive with CI-5.
 MODULES := contracts services/auth services/todo tools/agent-token tests/e2e
 
-.PHONY: help build test vet lint fmt fmt-check tidy
+.PHONY: help build test vet lint fmt fmt-check tidy secrets
 
 help: ## List targets
 	@grep -E '^[a-z-]+:.*## ' $(MAKEFILE_LIST) | awk -F':.*## ' '{printf "  %-10s %s\n", $$1, $$2}'
@@ -10,7 +10,7 @@ build: ## Build every module
 	@for m in $(MODULES); do (cd $$m && go build ./...) || exit 1; done
 
 test: ## Run unit tests in every module
-	@for m in $(MODULES); do (cd $$m && go test ./...) || exit 1; done
+	@for m in $(MODULES); do (cd $$m && go test -race ./...) || exit 1; done
 
 vet: ## Run go vet in every module
 	@for m in $(MODULES); do (cd $$m && go vet ./...) || exit 1; done
@@ -26,3 +26,7 @@ fmt-check: ## Fail if any Go file is not formatted
 
 tidy: ## Tidy every module
 	@for m in $(MODULES); do (cd $$m && go mod tidy) || exit 1; done
+
+secrets: ## Scan git history for secrets with gitleaks (if installed)
+	@command -v gitleaks >/dev/null || { echo "gitleaks not installed: https://github.com/gitleaks/gitleaks"; exit 1; }
+	@gitleaks git --redact --config .gitleaks.toml .
