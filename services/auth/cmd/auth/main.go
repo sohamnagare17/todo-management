@@ -12,9 +12,13 @@ import (
 
 	"github.com/sohamnagare17/todo-management/services/auth/internal/config"
 	"github.com/sohamnagare17/todo-management/services/auth/internal/platform"
+	"github.com/sohamnagare17/todo-management/services/auth/internal/store"
 )
 
-const service = "auth"
+const (
+	service       = "auth"
+	defaultDBPath = "data/auth.db"
+)
 
 func main() {
 	cfg, err := config.Load(os.Getenv, false)
@@ -23,17 +27,30 @@ func main() {
 		os.Exit(1)
 	}
 	log := platform.NewLogger(os.Stdout, service, cfg.LogLevel)
-
-	reg := prometheus.NewRegistry()
-	reg.MustRegister(collectors.NewGoCollector(), collectors.NewProcessCollector(collectors.ProcessCollectorOpts{}))
-	// Readiness checks for SQLite (M0-03) and Valkey (M0-04) are added here.
-	health := platform.NewHealth(nil)
-	mux := platform.NewMux(log, reg, health, nil)
+	if cfg.DBPath == "" {
+		cfg.DBPath = defaultDBPath
+	}
 
 	ctx, stop := signal.NotifyContext(context.Background(), os.Interrupt, syscall.SIGTERM)
 	defer stop()
+
+	db, err := store.Open(ctx, cfg.DBPath)
+	if err != nil {
+		log.Error("open database", "error", err)
+		os.Exit(1)
+	}
+	defer func() { _ = db.Close() }()
+
+	reg := prometheus.NewRegistry()
+	reg.MustRegister(collectors.NewGoCollector(), collectors.NewProcessCollector(collectors.ProcessCollectorOpts{}))
+	// The Valkey readiness check is added with M0-04.
+	health := platform.NewHealth(map[string]platform.Check{"sqlite": db.Ping})
+	mux := platform.NewMux(log, reg, health, nil)
+
 	if err := platform.Serve(ctx, log, cfg.Port, mux, cfg.ShutdownTimeout); err != nil {
 		log.Error("server stopped", "error", err)
-		os.Exit(1)
+		stop()
+		_ = db.Close()
+		os.Exit(1) // deferred calls do not run after os.Exit, so resources are released above
 	}
 }
