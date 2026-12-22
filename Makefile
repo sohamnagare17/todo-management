@@ -1,5 +1,5 @@
 # Developer commands. Deployment targets (up, down, reset, restore) arrive with CI-5.
-MODULES := contracts services/auth services/todo tools/agent-token
+MODULES := contracts services/auth services/todo tools/agent-token tests/e2e
 
 .PHONY: help build test vet lint fmt fmt-check tidy
 

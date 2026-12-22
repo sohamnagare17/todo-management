@@ -15,7 +15,7 @@ concurrency:
   cancel-in-progress: true
 
 env:
-  MODULES: contracts services/auth services/todo tools/agent-token
+  MODULES: contracts services/auth services/todo tools/agent-token tests/e2e
 
 jobs:
   quality:
@@ -42,6 +42,10 @@ jobs:
           if [ -n "$out" ]; then echo "Unformatted files:"; echo "$out"; exit 1; fi
       - name: golangci-lint
         run: for m in $MODULES; do (cd "$m" && golangci-lint run --config "$GITHUB_WORKSPACE/.golangci.yml" ./...) || exit 1; done
+      - name: Generated API clients match the specs (API-1)
+        run: |
+          (cd tests/e2e && go generate ./client/...)
+          git diff --exit-code -- tests/e2e/client
       - name: OpenAPI lint
         run: npx --yes @redocly/cli@latest lint api/auth.yaml api/todo.yaml
 
