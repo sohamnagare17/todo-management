@@ -4,5 +4,6 @@ use (
 	./contracts
 	./services/auth
 	./services/todo
+	./tests/e2e
 	./tools/agent-token
 )
