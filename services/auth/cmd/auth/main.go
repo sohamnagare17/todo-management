@@ -11,6 +11,7 @@ import (
 	"github.com/prometheus/client_golang/prometheus/collectors"
 
 	"github.com/sohamnagare17/todo-management/services/auth/internal/config"
+	"github.com/sohamnagare17/todo-management/services/auth/internal/kv"
 	"github.com/sohamnagare17/todo-management/services/auth/internal/platform"
 	"github.com/sohamnagare17/todo-management/services/auth/internal/store"
 )
@@ -41,10 +42,17 @@ func main() {
 	}
 	defer func() { _ = db.Close() }()
 
+	cache, err := kv.Open(kv.Options{Addr: cfg.ValkeyAddr, Password: cfg.ValkeyPassword})
+	if err != nil {
+		log.Error("connect to valkey", "error", err)
+		_ = db.Close()
+		os.Exit(1) // deferred calls do not run after os.Exit
+	}
+	defer cache.Close()
+
 	reg := prometheus.NewRegistry()
 	reg.MustRegister(collectors.NewGoCollector(), collectors.NewProcessCollector(collectors.ProcessCollectorOpts{}))
-	// The Valkey readiness check is added with M0-04.
-	health := platform.NewHealth(map[string]platform.Check{"sqlite": db.Ping})
+	health := platform.NewHealth(map[string]platform.Check{"sqlite": db.Ping, "valkey": cache.Ping})
 	mux := platform.NewMux(log, reg, health, nil)
 
 	if err := platform.Serve(ctx, log, cfg.Port, mux, cfg.ShutdownTimeout); err != nil {

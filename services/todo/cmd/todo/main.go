@@ -12,6 +12,7 @@ import (
 
 	"github.com/sohamnagare17/todo-management/services/todo/internal/config"
 	"github.com/sohamnagare17/todo-management/services/todo/internal/internalapi"
+	"github.com/sohamnagare17/todo-management/services/todo/internal/kv"
 	"github.com/sohamnagare17/todo-management/services/todo/internal/platform"
 	"github.com/sohamnagare17/todo-management/services/todo/internal/store"
 )
@@ -42,10 +43,17 @@ func main() {
 	}
 	defer func() { _ = db.Close() }()
 
+	cache, err := kv.Open(kv.Options{Addr: cfg.ValkeyAddr, Password: cfg.ValkeyPassword})
+	if err != nil {
+		log.Error("connect to valkey", "error", err)
+		_ = db.Close()
+		os.Exit(1) // deferred calls do not run after os.Exit
+	}
+	defer cache.Close()
+
 	reg := prometheus.NewRegistry()
 	reg.MustRegister(collectors.NewGoCollector(), collectors.NewProcessCollector(collectors.ProcessCollectorOpts{}))
-	// The Valkey readiness check is added with M0-04.
-	health := platform.NewHealth(map[string]platform.Check{"sqlite": db.Ping})
+	health := platform.NewHealth(map[string]platform.Check{"sqlite": db.Ping, "valkey": cache.Ping})
 	mux := platform.NewMux(log, reg, health, []platform.Route{
 		{Pattern: internalapi.Route, Handler: internalapi.NewOwnsTeamHandler(internalapi.NoTeams{}, cfg.ServiceSecret)},
 	})
