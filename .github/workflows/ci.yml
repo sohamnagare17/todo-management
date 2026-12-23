@@ -184,3 +184,65 @@ jobs:
           name: images
           path: ${{ runner.temp }}/images.tar
           retention-days: 1
+
+  deploy-k3d:
+    # CI-6 (ARC-11, ARC-14): deploy the build job's images to a temporary k3d cluster
+    # and check readiness and ingress routing. The cluster lives only for this job.
+    needs: build
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    permissions:
+      contents: read
+    env:
+      K3D_VERSION: v5.9.0
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          name: images
+          path: ${{ runner.temp }}/images
+      - name: Load images
+        run: |
+          docker load -i "$RUNNER_TEMP/images/images.tar"
+          for i in auth todo swagger-ui; do docker tag "todo-management/$i:ci" "todo-management/$i:dev"; done
+      - name: Install k3d
+        run: curl -fsSL https://raw.githubusercontent.com/k3d-io/k3d/main/install.sh | TAG="$K3D_VERSION" bash
+      - name: Throwaway settings (never real secrets)
+        run: |
+          {
+            echo "VALKEY_PASSWORD=$(openssl rand -hex 16)"
+            echo "SERVICE_SECRET=$(openssl rand -hex 24)"
+          } > .env
+          grep -v -e '^VALKEY_PASSWORD=' -e '^SERVICE_SECRET=' -e '^#' -e '^$' .env.example >> .env || true
+      - name: Deploy (make up)
+        run: SKIP_BUILD=1 bash deploy/scripts/up.sh
+      - name: Check readiness and ingress
+        run: |
+          set -euo pipefail
+          kubectl -n todo get pods -o wide
+          for d in auth todo; do
+            kubectl -n todo port-forward "deploy/$d" 18080:8080 >/dev/null 2>&1 &
+            pf=$!
+            ok=""
+            for _ in $(seq 1 30); do
+              if curl -fsS http://localhost:18080/readyz; then ok=1; break; fi
+              sleep 1
+            done
+            kill "$pf"; wait "$pf" 2>/dev/null || true
+            [ -n "$ok" ] || { echo "$d /readyz failed"; exit 1; }
+            echo " <- $d /readyz"
+          done
+          # Ingress (ARC-12): /docs -> Swagger UI with both specs.
+          curl -fsS -o /dev/null http://localhost:8080/docs/
+          curl -fsS -o "$RUNNER_TEMP/auth.yaml" http://localhost:8080/docs/specs/auth.yaml && grep -q "^openapi:" "$RUNNER_TEMP/auth.yaml"
+          curl -fsS -o "$RUNNER_TEMP/todo.yaml" http://localhost:8080/docs/specs/todo.yaml && grep -q "^openapi:" "$RUNNER_TEMP/todo.yaml"
+          echo "ingress /docs ok"
+      - name: Diagnostics on failure
+        if: failure()
+        run: |
+          kubectl -n todo get all || true
+          kubectl -n todo describe pods || true
+          for d in valkey auth todo swagger-ui; do kubectl -n todo logs "deploy/$d" --tail=50 || true; done
+      - name: Delete cluster
+        if: always()
+        run: k3d cluster delete todo-local || true

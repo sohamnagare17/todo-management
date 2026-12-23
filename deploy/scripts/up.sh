@@ -17,10 +17,15 @@ else
 fi
 kubectl config use-context "$CONTEXT" >/dev/null
 
-echo "Building images..."
-docker build -f "$ROOT/services/auth/Dockerfile" -t todo-management/auth:dev "$ROOT"
-docker build -f "$ROOT/services/todo/Dockerfile" -t todo-management/todo:dev "$ROOT"
-docker build -f "$ROOT/deploy/swagger-ui/Dockerfile" -t todo-management/swagger-ui:dev "$ROOT"
+# SKIP_BUILD=1 uses todo-management/*:dev images already present (CI loads them from the build job).
+if [ "${SKIP_BUILD:-0}" = "1" ]; then
+  echo "SKIP_BUILD=1: using existing images."
+else
+  echo "Building images..."
+  docker build -f "$ROOT/services/auth/Dockerfile" -t todo-management/auth:dev "$ROOT"
+  docker build -f "$ROOT/services/todo/Dockerfile" -t todo-management/todo:dev "$ROOT"
+  docker build -f "$ROOT/deploy/swagger-ui/Dockerfile" -t todo-management/swagger-ui:dev "$ROOT"
+fi
 k3d image import -c "$CLUSTER" todo-management/auth:dev todo-management/todo:dev todo-management/swagger-ui:dev
 
 kubectl --context "$CONTEXT" create namespace "$NS" --dry-run=client -o yaml | kubectl --context "$CONTEXT" apply -f -
