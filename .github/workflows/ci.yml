@@ -234,8 +234,8 @@ jobs:
           done
           # Ingress (ARC-12): /docs -> Swagger UI with both specs.
           curl -fsS -o /dev/null http://localhost:8080/docs/
-          curl -fsS http://localhost:8080/docs/specs/auth.yaml | grep -q '^openapi:'
-          curl -fsS http://localhost:8080/docs/specs/todo.yaml | grep -q '^openapi:'
+          curl -fsS -o "$RUNNER_TEMP/auth.yaml" http://localhost:8080/docs/specs/auth.yaml && grep -q "^openapi:" "$RUNNER_TEMP/auth.yaml"
+          curl -fsS -o "$RUNNER_TEMP/todo.yaml" http://localhost:8080/docs/specs/todo.yaml && grep -q "^openapi:" "$RUNNER_TEMP/todo.yaml"
           echo "ingress /docs ok"
       - name: Diagnostics on failure
         if: failure()
