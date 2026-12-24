@@ -14,13 +14,13 @@ out="${GITHUB_STEP_SUMMARY:-/dev/stdout}"
 fail=0
 
 # pct <regex> <files...>: covered/total statements for lines whose file matches.
-# Generated code (*.gen.go, sqlc output in /db/) and main packages are excluded.
+# Generated code (*.gen.go, sqlc output in /store/db/) and main packages are excluded.
 pct() {
   local re="$1"; shift
   awk -v re="$re" 'FNR>1 {
       split($1, a, ":"); f=a[1]
       if (f !~ re) next
-      if (f ~ /\.gen\.go$/ || f ~ /\/internal\/db\// || f ~ /\/cmd\//) next
+      if (f ~ /\.gen\.go$/ || f ~ /\/internal\/store\/db\// || f ~ /\/cmd\//) next
       n=$2; c=$3; total+=n; if (c>0) cov+=n
     } END { if (total==0) print "-"; else printf "%.1f", 100*cov/total }' "$@"
 }
