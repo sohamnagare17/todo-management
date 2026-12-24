@@ -1,7 +1,7 @@
 # Progress
 
 ## Current phase
-**Phase 9: Implementation is in progress** (started 2026-12-22). CI-0 (#1) merged (#69). Working on M0-01 (#15).
+**Phase 9: Implementation is in progress** (started 2026-12-22). **M0 (walking skeleton) complete** (2026-12-24); next M1 (Accounts).
 
 Phase 3 steps: (1) settle open questions; (2) functional requirements per feature area (FR-xxx, each approved by the user); (3) non-functional requirements; (4) user stories with acceptance criteria (US-xxx); (5) consistency check, document updates, commit after approval.
 
@@ -64,9 +64,10 @@ Phase 3 steps: (1) settle open questions; (2) functional requirements per featur
 | 2026-12-22 | Delivery plan committed (db421c6). GitHub Milestones M0–M8, 18 labels and issues #1–#68 created; issue numbers added to the plan (I-6). Phase 8 complete. |
 | 2026-12-22 | Phase 8 links committed (0c816c8). Phase 9 started: CI-0 (#1) prepared (token tool, deny rules, App setup guide). |
 | 2026-12-22 | CI-0 merged (#69); agents' GitHub App created and verified (access to this repository only). M0-01 scaffold prepared. |
+| 2026-12-22 – 12-24 | **M0 complete.** Merged: M0-01 to M0-07 (#70, #72–#74, #76–#78) and CI-1 to CI-6, CI-9, CI-12 (#71, #75, #79–#83). Decisions API-22 (toolkit details), API-23 (rate limits), API-24 (idempotency). k3d flow live-tested on Windows (#82). CI-11a: ruleset on `main` applied 2026-12-24 (8 required checks, 1 approval, squash only, no bypass). |
 
 ## Pending activities
-1. M0-01 (#15): repository scaffold PR; then M0-02 (#16) and CI-1 (#2).
+1. M1 (Accounts): M1-01 (#22) Auth schema, then M1-02 to M1-08; CI-7 (#11), CI-8 (#12), then CI-11b (#13) adds `e2e-k3d` and `k6-smoke` to the required checks.
 
 ## Unresolved questions
 Found while documenting the approved scope. None of them change an approved decision; each needs a user decision, normally during Phase 3.
@@ -85,4 +86,4 @@ New questions are added here.
 Approved as GIT-1, with Conventional Commits (TRN-8) and the multi-agent workflow (TRN-9). Every Git step (commit, push, repository changes, merges) needs the user's explicit approval. Every commit is checked for secrets and personal data first. Repository: public `todo-management` (GIT-2, TRN-1).
 
 ## Next recommended action
-M0-01 (#15): scaffold PR open for review. Next: M0-02 (#16) service skeleton and CI-1 (#2) pipeline skeleton.
+M1-01 (#22): Auth schema migrations and repositories. Every change goes through a pull request opened by the agents' App; the user approves and squash-merges.

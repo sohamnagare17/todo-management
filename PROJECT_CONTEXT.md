@@ -28,7 +28,7 @@ An **API-only task management backend in Go** for **individuals and teams**. It 
 | 6 | Database design | ✅ Complete: DBD-1 to DBD-15; pushed e4cc8b7; [docs/05-database-design/](docs/05-database-design/todo-schema.md) |
 | 7 | Testing strategy | ✅ Complete: TST-1 to TST-10; [docs/06-testing/test-strategy.md](docs/06-testing/test-strategy.md) |
 | 8 | Delivery plan | ✅ Complete: DLV-1 to DLV-17; [docs/07-delivery-plan/](docs/07-delivery-plan/); issues #1–#68 |
-| 9 | Implementation (PH-1) | 🔄 In progress: M0 (CI-0 done; M0-01, #15) |
+| 9 | Implementation (PH-1) | 🔄 In progress: M0 complete; M1 (Accounts) next |
 
 ## Key constraints
 - Stack: **Go, go-kit, Valkey, SQLite** (TRN-2). Services: at least **Auth** and **TODO** (TRN-3). Product: **API only** (SC-1 / N1); Swagger UI is developer documentation (TRN-6).
@@ -40,7 +40,7 @@ An **API-only task management backend in Go** for **individuals and teams**. It 
 - No Git or GitHub actions without the user's explicit approval.
 
 ## Pending work
-- Phase 9: Implementation, milestone M0 (walking skeleton). See [PROGRESS.md](PROGRESS.md).
+- Phase 9: Implementation, milestone M1 (Accounts). See [PROGRESS.md](PROGRESS.md) and [work-breakdown.md](docs/07-delivery-plan/work-breakdown.md).
 
 ## Exact next action
-**M0-01 (#15):** review and merge the scaffold PR. Next: **M0-02 (#16)** service skeleton and **CI-1 (#2)** pipeline skeleton. Every change goes through a pull request (DLV-2).
+**M1-01 (#22):** Auth schema migrations and repositories. Then M1-02 to M1-08, CI-7, CI-8 and CI-11b. Every change goes through a pull request (ruleset on `main`, CI-11a).
