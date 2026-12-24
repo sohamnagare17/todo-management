@@ -1,7 +1,7 @@
 # Developer commands. Local deployment (ARC-11, ARC-12, DLV-6): up, down, reset, restore.
 MODULES := contracts services/auth services/todo tools/agent-token tests/e2e
 
-.PHONY: help build test vet lint fmt fmt-check tidy secrets images up down reset restore
+.PHONY: help build test vet lint fmt fmt-check tidy generate secrets images up down reset restore
 
 help: ## List targets
 	@grep -E '^[a-z-]+:.*## ' $(MAKEFILE_LIST) | awk -F':.*## ' '{printf "  %-10s %s\n", $$1, $$2}'
@@ -26,6 +26,9 @@ fmt-check: ## Fail if any Go file is not formatted
 
 tidy: ## Tidy every module
 	@for m in $(MODULES); do (cd $$m && go mod tidy) || exit 1; done
+
+generate: ## Regenerate sqlc query code (DBD-1; needs sqlc v1.30.0)
+	cd services/auth && sqlc generate
 
 secrets: ## Scan git history for secrets with gitleaks (if installed)
 	@command -v gitleaks >/dev/null || { echo "gitleaks not installed: https://github.com/gitleaks/gitleaks"; exit 1; }

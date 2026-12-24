@@ -46,6 +46,11 @@ jobs:
         run: |
           (cd tests/e2e && go generate ./client/...)
           git diff --exit-code -- tests/e2e/client
+      - name: Generated query code matches the SQL (DBD-1)
+        run: |
+          go install github.com/sqlc-dev/sqlc/cmd/sqlc@v1.30.0
+          (cd services/auth && "$(go env GOPATH)/bin/sqlc" generate)
+          git diff --exit-code -- services/auth/internal/store/db
       - name: OpenAPI lint
         run: npx --yes @redocly/cli@latest lint api/auth.yaml api/todo.yaml
 

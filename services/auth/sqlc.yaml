@@ -1,5 +1,5 @@
-# sqlc configuration (DBD-1). Queries arrive with the first tables (M1-01).
-# Generate with: make generate
+# sqlc configuration (DBD-1). Regenerate with: make generate (sqlc v1.30.0).
+# CI fails if the generated code in internal/store/db does not match the SQL.
 version: "2"
 sql:
   - engine: sqlite
